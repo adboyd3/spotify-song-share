@@ -1,21 +1,20 @@
-/* Fonts from the VOLPB site: Bitter for headings, Public Sans for text (self-hosted variable files) */
-@font-face { font-family: "Bitter"; src: url("fonts/bitter-variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* Public Sans, the Helvetica-like font from the VOLPB site (self-hosted variable file) */
 @font-face { font-family: "Public Sans"; src: url("fonts/public-sans-variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
-/* Palette from the noise & gradient background */
+/* Spotify palette */
 :root {
-  --coral: #ed625d;
-  --teal: #42b6c6;
-  --peach: #f79f88;
-  --sky: #b2dfe6;
-  --navy: #03232d;
+  --coral: #1ed760;   /* accent: Spotify green (name kept so rules below stay put) */
+  --teal: #1db954;
+  --peach: #b3f5c9;
+  --sky: #d7fbe4;
+  --navy: #121212;
   --text: #ffffff;
   --text-2: rgba(255, 255, 255, .78);
-  --panel: rgba(3, 35, 45, .82);
+  --panel: rgba(18, 18, 18, .78);
   --panel-2: rgba(255, 255, 255, .1);
   --line: rgba(255, 255, 255, .16);
   --ease: cubic-bezier(.2, .7, .1, 1);
-  --display: "Bitter", Georgia, serif;
+  --display: "Public Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --body: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 * { box-sizing: border-box; }
@@ -25,7 +24,7 @@ main[data-state="loading"] [data-show]:not([data-show~="loading"]) { display: no
 html {
   -webkit-text-size-adjust: 100%;
   /* shown until (or if) WebGL paints the canvas */
-  background: linear-gradient(160deg, var(--coral) 0%, #1d5e6c 55%, var(--navy) 100%) fixed var(--navy);
+  background: linear-gradient(160deg, #1db954 0%, #0d5c2b 45%, #121212 100%) fixed #121212;
 }
 body { margin: 0; min-height: 100vh; color: var(--text); font: 400 17px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
 canvas.bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; display: block; }
@@ -48,7 +47,7 @@ canvas.bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1;
   .hero { position: sticky; top: 2rem; }
 }
 
-.hero h1 { font: 800 clamp(2.5rem, 9vw, 4.6rem)/1 var(--display); letter-spacing: -.03em; margin: 0 0 1rem; text-wrap: balance; }
+.hero h1 { font: 800 clamp(2.5rem, 9vw, 4.6rem)/1 var(--display); letter-spacing: -.045em; margin: 0 0 1rem; text-wrap: balance; }
 .hero .lede { font-size: 1.1rem; color: var(--text); max-width: 26rem; margin: 0; }
 
 /* ---------- flat panels ---------- */
@@ -68,7 +67,7 @@ canvas.bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1;
   flex: none; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 999px;
   background: var(--panel-2); color: var(--text); font: 700 .9rem/1 var(--body);
 }
-.step.done h2::before { content: "✓"; background: var(--coral); }
+.step.done h2::before { content: "✓"; background: var(--coral); color: #121212; }
 
 .tip { display: flex; gap: .6rem; font-size: .92rem; color: var(--text-2); background: var(--panel-2); border-radius: 16px; padding: .8rem .95rem; margin: .9rem 0 0; }
 
@@ -85,12 +84,12 @@ canvas.bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1;
 .btn:active { scale: .97; }
 .btn .arrow { transition: translate .18s var(--ease); }
 .btn:hover .arrow { translate: 4px 0; }
-.btn.primary { width: 100%; min-height: 3.5rem; font-size: 1.05rem; color: #fff; background: var(--coral); }
-.btn.primary:hover { background: #f27a75; }
+.btn.primary { width: 100%; min-height: 3.5rem; font-size: 1.05rem; color: #121212; background: var(--coral); }
+.btn.primary:hover { background: #3be477; }
 .btn.block { width: 100%; }
 .btn.small { min-height: 2.25rem; padding: 0 .95rem; font-size: .88rem; color: var(--text); background: var(--panel-2); }
 .btn.small:hover { background: #fff; color: var(--navy); }
-.btn:disabled { background: var(--panel-2); color: rgba(255,255,255,.45); cursor: not-allowed; scale: 1; }
+.btn:disabled { background: var(--panel-2) !important; color: rgba(255,255,255,.45) !important; cursor: not-allowed; scale: 1; }
 .btn:disabled .arrow { translate: 0 0; }
 .btn .dot { width: .55rem; height: .55rem; border-radius: 999px; background: var(--coral); }
 :focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
@@ -105,7 +104,7 @@ input {
 input::placeholder { color: rgba(255,255,255,.5); }
 input:focus { border-color: var(--sky); background: rgba(255,255,255,.14); }
 input[aria-invalid="true"] { border-color: var(--coral); }
-.error { color: var(--peach); font-size: .92rem; margin: .5rem .3rem 0; }
+.error { color: #ff8a80; font-size: .92rem; margin: .5rem .3rem 0; }
 
 .copyrow { display: flex; align-items: center; gap: .5rem; background: var(--panel-2); border-radius: 18px; padding: .4rem .4rem .4rem 1rem; margin: .5rem 0 .25rem; }
 .copyrow code { flex: 1; min-width: 0; font: 500 .85rem/1.35 ui-monospace, "SF Mono", Menlo, monospace; overflow-wrap: anywhere; }
@@ -129,8 +128,8 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
 .foot { margin-top: 1.5rem; font-size: .85rem; color: var(--text-2); background: var(--panel); border-radius: 16px; padding: .8rem 1rem; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
-.notice { background: #b8403b; }
+.notice { background: #1ed760; color: #121212; }
+.notice p { color: #121212; }
 .copyrow .btn.small:hover { background: var(--sky); color: var(--navy); }
 .mark { padding: .45rem 0; }
 .notice + .steps, .notice + .panel { margin-top: .75rem; }
-canvas.bg { filter: brightness(.62) saturate(1.15); }

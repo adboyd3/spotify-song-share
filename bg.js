@@ -3,7 +3,7 @@
 // texture on a rotated, warped grid, blends the samples smoothly, offsets the sample
 // points by "chaos", and adds per-pixel grain. Seeded so every visit looks the same.
 
-export const PALETTE = ["#ed625d", "#42b6c6", "#f79f88", "#b2dfe6", "#03232d"];
+export const PALETTE = ["#1ed760", "#1db954", "#0d5c2b", "#121212", "#2a2a2a"]; // Spotify greens, black, charcoal
 
 const FRAG = `
 precision mediump float;
