@@ -18,7 +18,7 @@ main[data-state="loading"] [data-show]:not([data-show~="loading"]) { display: no
 main { opacity: 0; transition: opacity .35s ease-out; }
 main.ready { opacity: 1; }
 
-html { -webkit-text-size-adjust: 100%; background: #0f1f15; } /* dark green, close to the gradient, for any edge the canvas misses */
+html { -webkit-text-size-adjust: 100%; background: #0f2a1b; } /* = EDGE in bg.js: the gradient fades to this at the top and bottom, and Safari paints its bars with it */
 html.no-gl { background: linear-gradient(170deg, #121212 0%, #0d5c2b 60%, #1db954 100%) #121212; } /* bg.js sets this when WebGL is unavailable */
 body { margin: 0; min-height: 100vh; position: relative; color: var(--text); font: 400 17px/1.55 var(--font); -webkit-font-smoothing: antialiased; }
 /* scrolls with the page: bg.js sizes it to the full document height */

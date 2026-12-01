@@ -3,6 +3,7 @@
 // texture on a rotated, warped grid, blends the samples smoothly, offsets the sample
 // points by "chaos", and adds per-pixel grain. Seeded so every visit looks the same.
 
+export const EDGE = "#0f2a1b"; // must match html background in style.css
 export const PALETTE = ["#1ed760", "#1db954", "#0d5c2b", "#121212", "#2a2a2a"]; // Spotify greens, black, charcoal
 
 const FRAG = `
@@ -14,6 +15,8 @@ uniform float randomIndex;
 uniform float sensibleSquares;
 uniform float grainIndex;
 uniform float chaosFactor;
+uniform vec3 edgeColor;
+uniform float edgePx;
 highp float rand(vec2 co) {
   highp float dt = dot(co.xy, vec2(12.9898, 78.183));
   return fract(sin(mod(dt, 3.14)) * 43758.5453);
@@ -42,7 +45,11 @@ void main() {
   vec2 w = warp(st);
   vec2 offset = random2Alt(w) - 0.5;
   vec4 col = whatColor(w + offset * chaosFactor);
-  gl_FragColor = vec4(col.rgb + grain, 1.0);
+  // Fade to one flat color at the top and bottom edges. iPhone Safari paints its status bar and the
+  // strip under its toolbar in the page's CSS background color (the same color), so there's no seam.
+  float edge = min(gl_FragCoord.y, u_resolution.y - gl_FragCoord.y);
+  vec3 rgb = mix(edgeColor, col.rgb, smoothstep(0., edgePx, edge));
+  gl_FragColor = vec4(rgb + grain, 1.0);
 }`;
 const VERT = `attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }`;
 
@@ -85,6 +92,7 @@ export function paintGradient(canvas, { colors = PALETTE, chaos = 0.4, grain = 0
   gl.uniform1f(u("sensibleSquares"), (Math.sqrt(colors.length) / 3.5) * (1 + Math.abs(randomIndex)));
   gl.uniform1f(u("grainIndex"), grain / 2.5);
   gl.uniform1f(u("chaosFactor"), chaos / 2);
+  gl.uniform3f(u("edgeColor"), ...hex(EDGE).map((v) => v / 255));
 
   const draw = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -93,19 +101,10 @@ export function paintGradient(canvas, { colors = PALETTE, chaos = 0.4, grain = 0
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     gl.viewport(0, 0, w, h);
     gl.uniform2f(u("u_resolution"), w, h);
+    gl.uniform1f(u("edgePx"), 72 * dpr);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    matchBars(w, h);
   };
-  // iPhone Safari paints the status bar (and the strip below its toolbar) with the page's CSS background
-  // color, not the canvas. Set that color to the average of the gradient's top row so the bars blend in.
-  const matchBars = (w, h) => {
-    const row = new Uint8Array(w * 4);
-    gl.readPixels(0, h - 1, w, 1, gl.RGBA, gl.UNSIGNED_BYTE, row);
-    let r = 0, g = 0, b = 0;
-    for (let i = 0; i < row.length; i += 4) { r += row[i]; g += row[i + 1]; b += row[i + 2]; }
-    const n = row.length / 4;
-    document.documentElement.style.backgroundColor = `rgb(${Math.round(r / n)}, ${Math.round(g / n)}, ${Math.round(b / n)})`;
-  };
+
   draw();
   requestAnimationFrame(() => canvas.classList.add("on")); // fade in after the first frame is drawn
   let t, lastH = document.body.scrollHeight; // the first paint already used this height; only redraw on real changes
