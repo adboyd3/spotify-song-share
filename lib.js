@@ -35,7 +35,9 @@ export function decodeConfig(fragment) {
     const cfg = JSON.parse(new TextDecoder().decode(fromBase64url(m[1])));
     if (!cfg || typeof cfg !== "object") return null;
     for (const k of CONFIG_KEYS) if (typeof cfg[k] !== "string" || !cfg[k]) return null;
-    return Object.fromEntries(CONFIG_KEYS.map((k) => [k, cfg[k]]));
+    // "from" (who gets the songs) is optional; links made before it existed mean Alex.
+    const from = typeof cfg.from === "string" ? cfg.from.trim() : "";
+    return { ...Object.fromEntries(CONFIG_KEYS.map((k) => [k, cfg[k]])), from: from && from.length <= 40 ? from : "Alex" };
   } catch {
     return null;
   }

@@ -1,135 +1,267 @@
-/* Public Sans, the Helvetica-like font from the VOLPB site (self-hosted variable file) */
-@font-face { font-family: "Public Sans"; src: url("fonts/public-sans-variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-
-/* Spotify palette */
+/* Rivian-style type over a Spotify-color grain gradient. No header, no cards: sections in one narrow column.
+   Font: Helvetica Neue (Rivian's own fallback for its licensed "Adventure" face); built into iPhone and Mac. */
 :root {
-  --coral: #1ed760;   /* accent: Spotify green (name kept so rules below stay put) */
-  --teal: #1db954;
-  --peach: #b3f5c9;
-  --sky: #d7fbe4;
-  --navy: #121212;
+  --green: #1ed760;
+  --ink: #111111;
   --text: #ffffff;
-  --text-2: rgba(255, 255, 255, .78);
-  --panel: rgba(18, 18, 18, .78);
-  --panel-2: rgba(255, 255, 255, .1);
-  --line: rgba(255, 255, 255, .16);
+  --text-2: rgba(255, 255, 255, .74);
+  --line: rgba(255, 255, 255, .18);
+  --wash: rgba(255, 255, 255, .08);
+  --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --ease: cubic-bezier(.2, .7, .1, 1);
-  --display: "Public Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --body: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 main[data-state="loading"] [data-show]:not([data-show~="loading"]) { display: none; }
+/* Nothing shows until app.js has picked the state and sized the card, then the page fades in once.
+   Without this the footer showed first at the top and jumped down when the wizard appeared. */
+main { opacity: 0; transition: opacity .35s ease-out; }
+main.ready { opacity: 1; }
 
-html {
-  -webkit-text-size-adjust: 100%;
-  /* shown until (or if) WebGL paints the canvas */
-  background: linear-gradient(160deg, #1db954 0%, #0d5c2b 45%, #121212 100%) fixed #121212;
-}
-body { margin: 0; min-height: 100vh; color: var(--text); font: 400 17px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
-canvas.bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; display: block; }
+html { -webkit-text-size-adjust: 100%; background: #121212; }
+html.no-gl { background: linear-gradient(170deg, #121212 0%, #0d5c2b 60%, #1db954 100%) #121212; } /* bg.js sets this when WebGL is unavailable */
+body { margin: 0; min-height: 100vh; position: relative; color: var(--text); font: 400 17px/1.55 var(--font); -webkit-font-smoothing: antialiased; }
+/* scrolls with the page: bg.js sizes it to the full document height */
+canvas.bg { position: absolute; top: 0; left: 0; width: 100%; z-index: -1; display: block; opacity: 0; transition: opacity .9s ease-out; }
+canvas.bg.on { opacity: 1; } /* fades in once, after the first draw */
 
-.skip { position: absolute; left: 1rem; top: -4rem; background: #fff; color: var(--navy); padding: .6rem 1rem; border-radius: 999px; z-index: 10; font-weight: 600; }
+.skip { position: absolute; left: 1rem; top: -4rem; background: #fff; color: var(--ink); padding: .6rem 1rem; border-radius: 999px; z-index: 10; }
 .skip:focus { top: 1rem; }
 
-/* ---------- frame ---------- */
-.wrap { max-width: 68rem; margin: 0 auto; padding: 1.25rem 1.1rem 4rem; }
-.top { display: flex; align-items: center; justify-content: space-between; padding: .25rem 0 2.5rem; }
-.mark { display: inline-flex; align-items: center; gap: .5rem; font: 800 1.1rem/1 var(--display); color: var(--text); text-decoration: none; }
-.mark i { width: .7rem; height: .7rem; border-radius: 999px; background: #fff; transition: scale .2s var(--ease); }
-.mark:hover i { scale: 1.3; }
-.top small { font-weight: 600; font-size: .8rem; color: var(--text); background: var(--panel-2); padding: .3rem .75rem; border-radius: 999px; }
+.wrap { max-width: 34rem; margin: 0 auto; padding: 4.5rem 1.4rem 5rem; }
+.layout { display: block; }
+#content, .layout > div:last-child { display: block; }
 
-.layout { display: grid; gap: 2rem; }
-.layout > * { min-width: 0; }
-@media (min-width: 900px) {
-  .layout { grid-template-columns: 5fr 7fr; gap: 3.5rem; align-items: start; }
-  .hero { position: sticky; top: 2rem; }
-}
+/* ---------- hero ---------- */
+.hero { text-align: center; margin-bottom: 3.5rem; }
+.hero h1 { font-weight: 500; font-size: clamp(2.6rem, 11vw, 4.5rem); line-height: 1; letter-spacing: -.045em; margin: 0 auto; max-width: 11ch; text-wrap: balance; }
+.hero .lede { font-size: 1.1rem; line-height: 1.45; color: var(--text-2); max-width: 28rem; margin: 1.1rem auto 0; }
 
-.hero h1 { font: 800 clamp(2.5rem, 9vw, 4.6rem)/1 var(--display); letter-spacing: -.045em; margin: 0 0 1rem; text-wrap: balance; }
-.hero .lede { font-size: 1.1rem; color: var(--text); max-width: 26rem; margin: 0; }
-
-/* ---------- flat panels ---------- */
-.panel { background: var(--panel); border-radius: 22px; padding: 1.4rem 1.35rem; }
-.panel + .panel { margin-top: .75rem; }
-.panel h2 { font: 800 1.35rem/1.2 var(--display); letter-spacing: -.01em; margin: 0 0 .45rem; }
-.panel p { margin: .3rem 0 .9rem; color: var(--text-2); }
-.panel b { color: var(--text); font-weight: 700; }
-.notice { background: var(--coral); }
-.notice p { color: #fff; }
+/* ---------- sections ---------- */
+.panel { padding: 2rem 0; border-top: 1px solid var(--line); }
+.panel h2 { font-weight: 500; font-size: 1.6rem; line-height: 1.15; letter-spacing: -.03em; margin: 0 0 .6rem; }
+.panel p { margin: .3rem 0 1.1rem; color: var(--text-2); }
+.panel b { color: var(--text); font-weight: 500; }
+.notice { border-top: 0; padding: 1rem 1.2rem; margin-bottom: 1rem; border-radius: 18px; background: var(--green); color: var(--ink); }
+.notice h2 { font-size: 1.15rem; margin-bottom: .2rem; }
+.notice p { color: var(--ink); margin: 0; }
 
 .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
-.step + .step { margin-top: .75rem; }
-.step h2 { display: flex; align-items: center; gap: .65rem; }
-.step h2::before {
-  counter-increment: step; content: counter(step);
-  flex: none; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 999px;
-  background: var(--panel-2); color: var(--text); font: 700 .9rem/1 var(--body);
-}
-.step.done h2::before { content: "✓"; background: var(--coral); color: #121212; }
+.step h2 { display: flex; align-items: baseline; gap: .8rem; }
+.step h2::before { counter-increment: step; content: counter(step); font-size: .95rem; font-weight: 500; color: var(--green); letter-spacing: 0; min-width: 1rem; }
+.step.done h2::before { content: "✓"; }
 
-.tip { display: flex; gap: .6rem; font-size: .92rem; color: var(--text-2); background: var(--panel-2); border-radius: 16px; padding: .8rem .95rem; margin: .9rem 0 0; }
+.tip { display: flex; gap: .6rem; font-size: .92rem; color: var(--text-2); margin: 1.1rem 0 0; }
 
-/* ---------- flat controls ---------- */
+/* ---------- Rivian pills ---------- */
 .btn {
   -webkit-appearance: none; appearance: none;
   display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
-  min-height: 3.1rem; padding: 0 1.4rem; border-radius: 999px; border: 0; cursor: pointer;
-  font: 700 1rem/1 var(--body); text-decoration: none;
-  color: var(--navy); background: #fff;
+  min-height: 3.25rem; padding: 0 1.75rem; border-radius: 999px; cursor: pointer;
+  font: 500 1.02rem/1 var(--font); letter-spacing: -.01em; text-decoration: none;
+  color: var(--text); background: transparent; border: 1.5px solid #fff;
   transition: background .18s var(--ease), color .18s var(--ease), scale .12s var(--ease);
 }
-.btn:hover { background: var(--sky); }
+.btn:hover { background: #fff; color: var(--ink); }
 .btn:active { scale: .97; }
 .btn .arrow { transition: translate .18s var(--ease); }
 .btn:hover .arrow { translate: 4px 0; }
-.btn.primary { width: 100%; min-height: 3.5rem; font-size: 1.05rem; color: #121212; background: var(--coral); }
-.btn.primary:hover { background: #3be477; }
+.btn.primary { width: 100%; min-height: 3.6rem; color: var(--ink); background: #fff; }
+.btn.primary:hover { background: var(--green); border-color: var(--green); }
 .btn.block { width: 100%; }
-.btn.small { min-height: 2.25rem; padding: 0 .95rem; font-size: .88rem; color: var(--text); background: var(--panel-2); }
-.btn.small:hover { background: #fff; color: var(--navy); }
-.btn:disabled { background: var(--panel-2) !important; color: rgba(255,255,255,.45) !important; cursor: not-allowed; scale: 1; }
+.btn.small { min-height: 2.3rem; padding: 0 1rem; font-size: .9rem; border-width: 1px; }
+.btn:disabled { background: transparent !important; color: rgba(255,255,255,.4) !important; border-color: rgba(255,255,255,.25) !important; cursor: not-allowed; scale: 1; }
 .btn:disabled .arrow { translate: 0 0; }
-.btn .dot { width: .55rem; height: .55rem; border-radius: 999px; background: var(--coral); }
-:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+.btn .dot { width: .55rem; height: .55rem; border-radius: 999px; background: var(--green); }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 
 .field { display: block; }
-.field span { display: block; font-weight: 600; font-size: .95rem; margin-bottom: .45rem; }
+.field span { display: block; font-weight: 500; font-size: .95rem; margin-bottom: .5rem; }
 input {
-  width: 100%; min-height: 3.25rem; padding: 0 1.2rem; border-radius: 999px; border: 2px solid transparent; outline: none;
-  font: 500 1rem/1 ui-monospace, "SF Mono", Menlo, monospace; color: var(--text); background: var(--panel-2);
-  transition: border-color .18s var(--ease), background .18s var(--ease);
+  width: 100%; min-height: 3.3rem; padding: 0 1.25rem; border-radius: 999px; border: 1.5px solid var(--line); outline: none;
+  font: 400 1rem/1 ui-monospace, "SF Mono", Menlo, monospace; color: var(--text); background: var(--wash);
+  transition: border-color .18s var(--ease);
 }
-input::placeholder { color: rgba(255,255,255,.5); }
-input:focus { border-color: var(--sky); background: rgba(255,255,255,.14); }
-input[aria-invalid="true"] { border-color: var(--coral); }
+input::placeholder { color: rgba(255,255,255,.45); }
+input:focus { border-color: #fff; }
+input[aria-invalid="true"] { border-color: #ff6b6b; }
 .error { color: #ff8a80; font-size: .92rem; margin: .5rem .3rem 0; }
 
-.copyrow { display: flex; align-items: center; gap: .5rem; background: var(--panel-2); border-radius: 18px; padding: .4rem .4rem .4rem 1rem; margin: .5rem 0 .25rem; }
-.copyrow code { flex: 1; min-width: 0; font: 500 .85rem/1.35 ui-monospace, "SF Mono", Menlo, monospace; overflow-wrap: anywhere; }
-.copyrow .btn.small { background: #fff; color: var(--navy); }
+.copyrow { display: flex; align-items: center; gap: .5rem; border: 1px solid var(--line); border-radius: 18px; padding: .45rem .45rem .45rem 1.1rem; margin: .5rem 0 .25rem; }
+.copyrow code { flex: 1; min-width: 0; font: 400 .85rem/1.35 ui-monospace, "SF Mono", Menlo, monospace; overflow-wrap: anywhere; }
 .inline-copy { display: inline-flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
-.inline-copy code { font: 500 .86rem ui-monospace, "SF Mono", Menlo, monospace; background: var(--panel-2); border-radius: 999px; padding: .2rem .65rem; }
+.inline-copy code { font: 400 .86rem ui-monospace, "SF Mono", Menlo, monospace; color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding: .2rem .65rem; }
 
-details { border-top: 1px solid var(--line); margin-top: .9rem; padding-top: .75rem; }
-summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 2.4rem; }
+details { border-top: 1px solid var(--line); margin-top: 1.1rem; padding-top: .8rem; }
+summary { cursor: pointer; font-weight: 500; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 2.4rem; }
 summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; font-size: 1.4rem; line-height: 1; color: var(--text-2); transition: rotate .25s var(--ease); }
-details[open] summary::after { rotate: 45deg; }
+/* chevron: points down when closed, flips up when open */
+summary::after {
+  content: ""; flex: none; width: .55rem; height: .55rem; margin: 0 .3rem .25rem 0;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  rotate: 45deg; transition: rotate .25s var(--ease), margin .25s var(--ease);
+}
+details.is-open summary::after { rotate: 225deg; margin-bottom: -.25rem; }
 ol.howto { margin: .5rem 0 0; padding-left: 1.25rem; }
-ol.howto li { margin: .5rem 0; color: var(--text-2); }
-ol.howto li::marker { color: var(--text); font-weight: 700; }
-a:not(.btn):not(.mark) { color: var(--text); text-decoration: underline; text-decoration-color: var(--coral); text-decoration-thickness: 2px; text-underline-offset: 3px; padding: .35rem 0; overflow-wrap: anywhere; transition: text-decoration-thickness .18s var(--ease); }
-a:not(.btn):not(.mark):hover { text-decoration-thickness: 4px; }
+ol.howto li { margin: .55rem 0; color: var(--text-2); }
+ol.howto li::marker { color: var(--text); }
+a:not(.btn) { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; padding: .35rem 0; overflow-wrap: anywhere; transition: text-decoration-thickness .18s var(--ease); }
+a:not(.btn):hover { text-decoration-thickness: 2px; }
 code { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
 
 .small { color: var(--text-2); font-size: .9rem; }
-.foot { margin-top: 1.5rem; font-size: .85rem; color: var(--text-2); background: var(--panel); border-radius: 16px; padding: .8rem 1rem; }
+.foot { margin-top: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--line); text-align: center; font-size: .85rem; color: var(--text-2); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
-.notice { background: #1ed760; color: #121212; }
-.notice p { color: #121212; }
-.copyrow .btn.small:hover { background: var(--sky); color: var(--navy); }
-.mark { padding: .45rem 0; }
-.notice + .steps, .notice + .panel { margin-top: .75rem; }
+
+/* ---------- cards (white, black text) ---------- */
+.hero { margin-bottom: 2rem; }
+.hero h1 { font-size: clamp(2rem, 7vw, 2.9rem); max-width: 14ch; }
+.panel { background: #fff; color: var(--ink); border: 0; border-radius: 24px; padding: 1.5rem 1.4rem; }
+.panel + .panel, .steps, .notice + .steps { margin-top: .75rem; }
+.step + .step { margin-top: .75rem; }
+.panel h2 { font-size: 1.35rem; }
+.panel p, .panel .small, .panel .tip, .panel ol.howto li { color: #5f6368; }
+.panel b { color: var(--ink); }
+.panel ol.howto li::marker { color: var(--ink); }
+.panel details { border-top-color: #e6e6e6; }
+.panel summary::after { color: var(--ink); }
+.panel a:not(.btn) { color: var(--ink); }
+.step h2::before { color: #1a9e4b; }
+.panel .copyrow, .panel .inline-copy code { border-color: #e6e6e6; background: #f4f4f4; }
+.panel .copyrow code, .panel .inline-copy code { color: var(--ink); }
+.panel .btn { color: var(--ink); border-color: var(--ink); background: #fff; }
+.panel .btn:hover { background: var(--ink); color: #fff; }
+.panel .btn.primary { background: var(--ink); color: #fff; }
+.panel .btn.primary:hover { background: #333; border-color: #333; }
+.panel .btn:disabled { background: #f2f2f2 !important; color: #a3a3a3 !important; border-color: #f2f2f2 !important; }
+.panel input { background: #fff; color: var(--ink); border-color: #dcdcdc; }
+.panel input::placeholder { color: #9a9a9a; }
+.panel input:focus { border-color: var(--ink); }
+.panel .error { color: #d93025; }
+.panel :focus-visible { outline-color: var(--ink); }
+.notice { background: var(--green); padding: 1.1rem 1.3rem; margin: 0; }
+.notice p { color: var(--ink); }
+.foot { border-top: 0; }
+
+/* ---------- wizard ---------- */
+.step h2::before { content: none; }
+.panel { padding: 1.5rem; }
+.panel > :last-child { margin-bottom: 0; }
+.panel h2 { display: flex; align-items: center; gap: .7rem; outline: none; }
+.num {
+  flex: none; display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 999px;
+  background: var(--ink); color: #fff; font-size: .9rem; font-weight: 500; letter-spacing: 0; line-height: 1;
+}
+/* Fixed-height card: the same height on every step, so moving between steps never moves the page.
+   The title stays at the top and anything taller scrolls below it. Back/Next live in .stepbar, outside the card. */
+.viewport { height: clamp(24rem, calc(100svh - 21rem), 30rem); /* app.js replaces this with a measured height */ overflow: hidden; overflow: clip; border-radius: 24px; }
+/* Cards slide as separate cards: a gap between them, iOS-style ease. app.js moves the track by (100% + gap) per step. */
+.track { --gap: 1.25rem; list-style: none; margin: 0; padding: 0; display: flex; gap: var(--gap); height: 100%; transition: transform .5s cubic-bezier(.32, .72, 0, 1); will-change: transform; }
+.track.instant { transition: none; }
+.track > .step { flex: 0 0 100%; min-width: 0; height: 100%; margin: 0 !important; }
+.track .panel { height: 100%; display: flex; flex-direction: column; padding: 1.5rem; }
+.track .panel h2 { flex: none; margin-bottom: 0; }
+.track .body {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  margin: 0 -.5rem; padding: .7rem .5rem; /* room for focus rings inside the scroll area */
+  /* soft edges where content scrolls under the title and the card's bottom edge */
+  -webkit-mask-image: linear-gradient(transparent, #000 .7rem, #000 calc(100% - .7rem), transparent);
+  mask-image: linear-gradient(transparent, #000 .7rem, #000 calc(100% - .7rem), transparent);
+}
+.track .body > :first-child { margin-top: 0; }
+.track .body > :last-child { margin-bottom: 0; }
+
+/* every button is a filled pill */
+.btn, .panel .btn { border: 0 !important; }
+.btn.go, .panel .btn.go { background: var(--green); color: var(--ink); }
+.btn.go:hover, .panel .btn.go:hover { background: #3be477; color: var(--ink); }
+.btn.next, .panel .btn.next { background: var(--ink); color: #fff; }
+.btn.next:hover, .panel .btn.next:hover { background: #333; color: #fff; }
+.btn.back, .panel .btn.back, .btn.small, .panel .btn.small { background: #ececec; color: var(--ink); }
+.btn.back:hover, .panel .btn.back:hover, .btn.small:hover, .panel .btn.small:hover { background: #dcdcdc; color: var(--ink); }
+.btn.block { width: 100%; margin: .25rem 0; }
+.btn:disabled, .panel .btn:disabled { background: #ececec !important; color: #a3a3a3 !important; }
+.tip { margin: 1rem 0 0; }
+.foot { margin-top: 1.5rem; }
+.tip { display: block; }
+.notice + .wizard, .wizard { margin-top: 1rem; }
+summary:focus-visible, .panel :focus-visible { border-radius: 12px; } .panel h2:focus { outline: none; }
+
+/* callback page: the main action is green, the secondary link is a grey fill like Back */
+.btn.primary, .panel .btn.primary { background: var(--green); color: var(--ink); }
+.btn.primary:hover, .panel .btn.primary:hover { background: #3be477; color: var(--ink); }
+.panel .btn:not(.primary):not(.go):not(.next):not(.small) { background: #ececec; color: var(--ink); }
+.panel .btn:not(.primary):not(.go):not(.next):not(.small):hover { background: #dcdcdc; }
+.panel > .btn { margin-top: .4rem; }
+@media (max-width: 30rem) { .wrap { padding-top: 2.5rem; } .hero { margin-bottom: 1.5rem; } }
+/* non-iPhone: the message takes the wizard's place, styled as the same white card */
+.notice { background: #fff; color: var(--ink); padding: 1.5rem; margin-top: 1rem; }
+.notice h2 { font-size: 1.35rem; margin: 0 0 .4rem; }
+.notice p { color: #5f6368; margin: 0; }
+/* single-message screens: greeting + one card, centered on the screen both ways */
+main[data-state="not-iphone"], main[data-state="need-link"] { min-height: calc(100svh - 6rem); display: flex; flex-direction: column; justify-content: center; }
+main[data-state="not-iphone"] .notice { text-align: center; }
+main[data-state="not-iphone"] .hero { margin-bottom: 1.5rem; }
+body:has(main[data-state="not-iphone"]) .wrap, body:has(main[data-state="need-link"]) .wrap { padding-top: 2rem; padding-bottom: 2rem; }
+main[data-state="not-iphone"], main[data-state="need-link"] { min-height: calc(100svh - 4rem); }
+main[data-state="not-iphone"] .foot, main[data-state="need-link"] .foot { display: none; }
+.notice { background: #e22134; color: #fff; }
+.notice h2 { color: #fff; }
+.notice p { color: rgba(255,255,255,.9); }
+main[data-state="not-iphone"] .notice { margin-top: 0; }
+main[data-state="not-iphone"] .hero { display: none; }
+.notice h2 { display: block; text-align: center; } .notice p { text-align: center; }
+
+/* ---------- wizard nav bar: Back | progress | Next, below the card and outside it ---------- */
+.stepbar {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .6rem;
+  margin-top: .75rem; padding: .4rem; border-radius: 999px;
+  background: rgba(0, 0, 0, .32); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.stepbar .btn { min-height: 2.75rem; padding: 0 1.2rem; font-size: .98rem; }
+.stepbar .back { justify-self: start; background: rgba(255, 255, 255, .14); color: #fff; }
+.stepbar .back:hover { background: rgba(255, 255, 255, .24); color: #fff; }
+.stepbar .next { justify-self: end; background: #fff; color: var(--ink); }
+.stepbar .next:hover { background: var(--green); color: var(--ink); }
+/* no step before 1 or after 4: the button keeps its slot so nothing shifts */
+.stepbar .btn:disabled { visibility: hidden; }
+/* hidden buttons keep their real colors, so Prev doesn't fade in from the grey disabled style on step 2 */
+.stepbar .back:disabled { background: rgba(255, 255, 255, .14) !important; color: #fff !important; }
+.stepbar .next:disabled { background: #fff !important; color: var(--ink) !important; }
+.meter { display: flex; flex-direction: column; align-items: center; gap: .4rem; }
+.segs { display: flex; gap: 4px; }
+.segs span { width: 1.1rem; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .25); transition: background-color .3s var(--ease); }
+.segs span.on { background: var(--green); }
+.count { margin: 0; font-size: .8rem; line-height: 1; color: rgba(255, 255, 255, .85); white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  .track, .segs span { transition: none; }
+  .track > .step { transition: opacity .2s ease-out; }
+  .track > .step[aria-hidden="true"] { opacity: 0; }
+  main, canvas.bg { transition: none; }
+}
+/* center title + content vertically when a step is short; long steps still scroll inside the card */
+.track .panel h2 { margin-top: auto; }
+.track .body { flex: 0 1 auto; margin-bottom: auto; }
+.btn.back:hover .arrow { translate: -4px 0; }
+/* setup screen: the same space above the title as between the title and the card */
+body:has(main[data-state="setup"]) { --title-gap: clamp(2.5rem, 10vw, 4.5rem); } /* 4.5rem = where the title sat originally */
+body:has(main[data-state="setup"]) .wrap { padding-top: var(--title-gap); }
+main[data-state="setup"] .hero { margin-bottom: var(--title-gap); }
+main[data-state="setup"] .wizard .stepbar { margin-top: var(--title-gap); } /* card-to-nav gap = title-to-card gap; the card gets shorter */
+/* Prev fades in on step 2 (and out on step 1); it keeps its slot either way */
+.stepbar .back { transition: opacity .35s ease-out, visibility 0s, background .18s var(--ease), scale .12s var(--ease); }
+.stepbar .back:disabled { opacity: 0; transition: opacity .2s ease-out, visibility 0s linear .2s; }
+/* the list's margins never collapse through it, so its height is the same while animating and after */
+.panel details > .howto { display: flow-root; }
+/* more room between the card and the nav bar */
+.wizard .stepbar { margin-top: 1.25rem; }
+/* progress lights sit on the bar's vertical center; the step count sits just above them */
+.stepbar .meter { position: relative; align-self: stretch; justify-content: center; }
+.stepbar .count { position: absolute; left: 50%; bottom: calc(50% + 2px + .35rem); translate: -50% 0; margin: 0; white-space: nowrap; line-height: 1; }
+/* step count is read out by screen readers only; the lights show progress */
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* first paint of the wizard: no transitions (see initWizard) */
+.no-anim, .no-anim * { transition: none !important; }
+/* setup: the page is exactly one screen tall; app.js leaves 1.25rem under the nav bar, so no extra bottom padding */
+body:has(main[data-state="setup"]) .wrap { padding-bottom: 0; }

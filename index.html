@@ -8,17 +8,12 @@
 <meta name="theme-color" content="#121212">
 <title>Song Share setup</title>
 <meta name="description" content="Set up the Send Spotify Song shortcut on your iPhone.">
-<link rel="preload" href="fonts/public-sans-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="index">
 <canvas class="bg" aria-hidden="true"></canvas>
-<a class="skip" href="#content">Skip to the steps</a>
+<a class="skip" href="#content">Skip to the setup</a>
 <div class="wrap">
-  <header class="top">
-    <a class="mark" href="./"><i aria-hidden="true"></i>Song Share</a>
-    <small>For iPhone</small>
-  </header>
 
   <main data-state="loading">
     <div class="layout">
@@ -26,97 +21,116 @@
 
         <div data-show="need-link">
           <h1>Song Share</h1>
-          <p class="lede">This page works from the private link Alex texted you. Open that link to start.</p>
+          <p class="lede">This page works from the private link you were texted. Open that link to start.</p>
         </div>
         <div data-show="renew">
           <h1>Renew your Spotify sign-in</h1>
           <p class="lede">Spotify asks every 6 months. One tap and Agree, and you're good for another 6.</p>
         </div>
-        <div data-show="setup not-iphone">
-          <h1><span data-field="greeting">Hi</span>, let's get your songs to Alex</h1>
-          <p class="lede">When you're done, one tap in Control Center texts Alex the song you're playing, as an Apple Music link. About 5 minutes.</p>
+        <div data-show="setup">
+          <h1><span data-field="greeting">Hi</span>, let's get your songs to <span data-field="from">Alex</span></h1>
         </div>
       </div>
 
       <div id="content">
         <section class="panel notice" data-show="not-iphone">
           <h2>Open this link on your iPhone</h2>
-          <p>The shortcut and the Spotify sign-in only work there. You can read the steps here first.</p>
+          <p>Setup only works on an iPhone. Open the link <span data-field="from">Alex</span> texted you on your phone to continue.</p>
         </section>
 
         <section class="panel" data-show="renew">
           <h2>Sign in again</h2>
           <p>Spotify shows a page with an Agree button. After that, Shortcuts opens and says Done.</p>
-          <button class="btn primary" data-action="sign-in-renew">Sign in with Spotify <span class="arrow" aria-hidden="true">→</span></button>
+          <button class="btn go block" data-action="sign-in-renew">Sign in with Spotify</button>
         </section>
 
-        <ol class="steps" data-show="setup not-iphone">
-          <li class="step" data-step="1">
-            <section class="panel">
-              <h2>Install the shortcut</h2>
-              <p>Tap the button, then <b>Add Shortcut</b>. Come back to this page after.</p>
-              <a class="btn block" data-mark-done href="shortcuts/Send%20Spotify%20Song.shortcut"><span class="dot" aria-hidden="true"></span>Get "Send Spotify Song"</a>
-              <p class="tip"><span aria-hidden="true">ⓘ</span><span>The first time it runs, your iPhone asks a few questions: to save its settings file, to talk to Spotify and squigly.link, and to send a message. Tap <b>Always Allow</b> each time (about 4 times), and it won't ask again.</span></p>
-            </section>
-          </li>
+        <div class="wizard" data-show="setup">
+          <div class="viewport">
+            <ol class="track">
+              <li class="step" data-step="1">
+                <section class="panel">
+                  <h2><span class="num">1</span>Install the shortcut</h2>
+                  <div class="body">
+                  <p>Tap the button, then <b>Add Shortcut</b>. Then come back here.</p>
+                  <a class="btn go block" href="shortcuts/Send%20Spotify%20Song.shortcut">Get "Send Spotify Song"</a>
+                  <p class="tip">The first time it runs, your iPhone asks a few questions. Tap <b>Always Allow</b> each time (about 4 times) and it won't ask again.</p>
+                  </div>
+                </section>
+              </li>
 
-          <li class="step" data-step="2">
-            <section class="panel">
-              <h2>Point your Spotify app here</h2>
-              <p>Your Spotify developer app needs this address saved in its settings.</p>
-              <div class="copyrow"><code data-field="redirect"></code><button class="btn small" data-copy="redirect" data-mark-done>Copy</button></div>
+              <li class="step" data-step="2">
+                <section class="panel">
+                  <h2><span class="num">2</span>Point your Spotify app here</h2>
+                  <div class="body">
+                  <p>Your Spotify developer app needs this address in its settings.</p>
+                  <div class="copyrow"><code data-field="redirect"></code><button class="btn small" data-copy="redirect">Copy</button></div>
 
-              <details open>
-                <summary>I already have a Spotify developer app</summary>
-                <ol class="howto">
-                  <li>Open <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> and sign in.</li>
-                  <li>Tap your app, then <b>Settings</b>, then <b>Edit</b>.</li>
-                  <li>Under <b>Redirect URIs</b>, paste the address, tap <b>Add</b>, then <b>Save</b> at the bottom.</li>
-                  <li>On the same page, copy the <b>Client ID</b>. You'll paste it in step 3.</li>
-                </ol>
-              </details>
+                  <details>
+                    <summary>I already have a Spotify developer app</summary>
+                    <ol class="howto">
+                      <li>Open <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> and sign in.</li>
+                      <li>Tap your app, then <b>Settings</b>, then <b>Edit</b>.</li>
+                      <li>Under <b>Redirect URIs</b>, paste the address, tap <b>Add</b>, then <b>Save</b>.</li>
+                      <li>Copy the <b>Client ID</b> on the same page. You'll need it in step 4.</li>
+                    </ol>
+                  </details>
 
-              <details>
-                <summary>I don't have one yet</summary>
-                <ol class="howto">
-                  <li>Open <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> and sign in with your Spotify account. It needs Premium. Accept the terms if asked.</li>
-                  <li>Tap <b>Create app</b>.</li>
-                  <li>App name: <span class="inline-copy"><code>Song Share</code><button class="btn small" data-copy-text="Song Share">Copy</button></span></li>
-                  <li>App description: <span class="inline-copy"><code>Sends my current song to a friend</code><button class="btn small" data-copy-text="Sends my current song to a friend">Copy</button></span></li>
-                  <li>Redirect URIs: paste the address from above and tap <b>Add</b>.</li>
-                  <li>Under "Which API/SDKs are you planning to use?", tick <b>Web API</b>.</li>
-                  <li>Tick the terms box and tap <b>Save</b>.</li>
-                  <li>Tap <b>Settings</b> and copy the <b>Client ID</b>.</li>
-                </ol>
-              </details>
-            </section>
-          </li>
+                  <details>
+                    <summary>I don't have one yet</summary>
+                    <ol class="howto">
+                      <li>Open <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> and sign in. Your Spotify account needs Premium.</li>
+                      <li>Tap <b>Create app</b>.</li>
+                      <li>App name: <span class="inline-copy"><code>Song Share</code><button class="btn small" data-copy-text="Song Share">Copy</button></span></li>
+                      <li>Description: <span class="inline-copy"><code>Sends my current song to a friend</code><button class="btn small" data-copy-text="Sends my current song to a friend">Copy</button></span></li>
+                      <li>Redirect URIs: paste the address above and tap <b>Add</b>.</li>
+                      <li>Tick <b>Web API</b>, tick the terms box, and tap <b>Save</b>.</li>
+                      <li>Tap <b>Settings</b> and copy the <b>Client ID</b>.</li>
+                    </ol>
+                  </details>
+                  </div>
+                </section>
+              </li>
 
-          <li class="step" data-step="3">
-            <section class="panel">
-              <h2>Sign in with Spotify</h2>
-              <label class="field" for="client-id"><span>Your Client ID</span></label>
-              <input id="client-id" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste it here" aria-describedby="client-id-error">
-              <p class="error" id="client-id-error" data-field="client-id-error" role="alert" hidden>That doesn't look like a Client ID. It's 32 letters and numbers, on your app's Settings page.</p>
-              <p class="small">Spotify will ask you to Agree. Then Shortcuts opens, asks you to confirm the number your songs go to, and says Done.</p>
-              <button class="btn primary" data-action="sign-in-setup" disabled>Sign in with Spotify <span class="arrow" aria-hidden="true">→</span></button>
-            </section>
-          </li>
+              <li class="step" data-step="3">
+                <section class="panel">
+                  <h2><span class="num">3</span>Add it to Control Center</h2>
+                  <div class="body">
+                  <ol class="howto">
+                    <li>Swipe down from the top right corner of your screen.</li>
+                    <li>Have a button for the old shortcut? Press and hold it, then pick <b>Send Spotify Song</b>.</li>
+                    <li>No button yet? Tap <b>+</b>, then <b>Add a Control</b>, search <b>Shortcut</b>, and pick <b>Send Spotify Song</b>.</li>
+                  </ol>
+                  </div>
+                </section>
+              </li>
 
-          <li class="step" data-step="4">
-            <section class="panel">
-              <h2>Add it to Control Center</h2>
-              <ol class="howto">
-                <li>Swipe down from the top right corner.</li>
-                <li>Already have a button for the old shortcut? Press and hold it, then pick <b>Send Spotify Song</b>.</li>
-                <li>Otherwise tap <b>+</b>, then <b>Add a Control</b>, search <b>Shortcut</b>, and pick <b>Send Spotify Song</b>.</li>
-              </ol>
-              <p class="small">That's it. Tap the button whenever you want Alex to hear what you're playing.</p>
-            </section>
-          </li>
-        </ol>
+              <li class="step" data-step="4">
+                <section class="panel">
+                  <h2><span class="num">4</span>Sign in with Spotify</h2>
+                  <div class="body">
+                  <label class="field" for="client-id"><span>Your Client ID</span></label>
+                  <input id="client-id" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste it here" aria-describedby="client-id-error">
+                  <p class="error" id="client-id-error" data-field="client-id-error" role="alert" hidden>That doesn't look like a Client ID. It's 32 letters and numbers, on your app's Settings page.</p>
+                  <p class="small">Spotify asks you to Agree. Then Shortcuts opens, asks you to confirm <span data-field="from">Alex</span>'s number, and says Done. That's it.</p>
+                  <button class="btn go block" data-action="sign-in-setup" disabled>Sign in with Spotify</button>
+                  <p class="tip privacy">Your settings go from this page to the shortcut on your phone and nowhere else. The page clears them once Shortcuts has them.</p>
+                  </div>
+                </section>
+              </li>
+            </ol>
+          </div>
 
-        <p class="foot">Your settings go from this page to the shortcut on your phone and to nowhere else. The page clears them once Shortcuts has them.</p>
+          <nav class="stepbar" aria-label="Setup steps">
+            <button class="btn back" data-nav="back" disabled><span class="arrow" aria-hidden="true">←</span> Prev</button>
+            <div class="meter">
+              <div class="segs" aria-hidden="true" data-field="step-segs"><span></span><span></span><span></span><span></span></div>
+              <p class="count visually-hidden" data-field="step-label" aria-live="polite">Step 1 of 4</p>
+            </div>
+            <button class="btn next" data-nav="next">Next <span class="arrow" aria-hidden="true">→</span></button>
+          </nav>
+        </div>
+
+        <p class="foot" data-show="renew">Your settings go from this page to the shortcut on your phone and to nowhere else. The page clears them once Shortcuts has them.</p>
       </div>
     </div>
   </main>

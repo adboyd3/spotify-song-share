@@ -16,16 +16,25 @@ test("validClientId", () => {
 });
 
 test("config round trip and rejects", () => {
-  assert.deepEqual(decodeConfig("#c=" + encodeConfig(cfg)), cfg);
-  assert.deepEqual(decodeConfig("c=" + encodeConfig(cfg)), cfg);
+  assert.deepEqual(decodeConfig("#c=" + encodeConfig(cfg)), { ...cfg, from: "Alex" });
+  assert.deepEqual(decodeConfig("c=" + encodeConfig(cfg)), { ...cfg, from: "Alex" });
   assert.equal(decodeConfig("#c=%%%"), null);
   assert.equal(decodeConfig(""), null);
   assert.equal(decodeConfig("#c=" + b64url('{"name":"x"}')), null);
 });
 
 test("config encodes non-ASCII names", () => {
-  const c = { ...cfg, name: "Zoë" };
+  const c = { ...cfg, name: "Zoë", from: "José" };
   assert.deepEqual(decodeConfig("#c=" + encodeConfig(c)), c);
+});
+
+test("config sender name: optional, defaults to Alex, trimmed", () => {
+  const dec = (c) => decodeConfig("#c=" + encodeConfig(c));
+  assert.equal(dec(cfg).from, "Alex");
+  assert.equal(dec({ ...cfg, from: "  Sam " }).from, "Sam");
+  assert.equal(dec({ ...cfg, from: "" }).from, "Alex");
+  assert.equal(dec({ ...cfg, from: 42 }).from, "Alex");
+  assert.equal(dec({ ...cfg, from: "x".repeat(41) }).from, "Alex");
 });
 
 test("PKCE RFC 7636 vector", async () => {

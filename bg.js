@@ -6,7 +6,7 @@
 export const PALETTE = ["#1ed760", "#1db954", "#0d5c2b", "#121212", "#2a2a2a"]; // Spotify greens, black, charcoal
 
 const FRAG = `
-precision mediump float;
+precision highp float;
 #define PI 3.14159265359
 uniform sampler2D tex0;
 uniform vec2 u_resolution;
@@ -37,7 +37,8 @@ vec2 warp(vec2 st) {
 }
 void main() {
   vec2 st = gl_FragCoord.xy / u_resolution.xy;
-  float grain = (rand((st * rotate2d(randomIndex * 5. * PI)) * 0.4 * 5.) - 0.5) * grainIndex;
+  // grain per device pixel (not per fraction of the canvas), so it survives tall canvases
+  float grain = (rand(gl_FragCoord.xy * rotate2d(randomIndex * 5. * PI) * 0.731) - 0.5) * grainIndex;
   vec2 w = warp(st);
   vec2 offset = random2Alt(w) - 0.5;
   vec4 col = whatColor(w + offset * chaosFactor);
@@ -86,6 +87,9 @@ export function paintGradient(canvas, { colors = PALETTE, chaos = 0.4, grain = 0
   gl.uniform1f(u("chaosFactor"), chaos / 2);
 
   const draw = () => {
+    // cover the whole page so the gradient scrolls with the content
+    canvas.style.height = "0px"; // measure the content, not the old canvas
+    canvas.style.height = Math.max(document.documentElement.scrollHeight, window.innerHeight) + "px";
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
     if (!w || !h) return;
@@ -95,7 +99,11 @@ export function paintGradient(canvas, { colors = PALETTE, chaos = 0.4, grain = 0
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   draw();
-  let t;
-  window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(draw, 150); });
+  requestAnimationFrame(() => canvas.classList.add("on")); // fade in after the first frame is drawn
+  let t, lastH = document.body.scrollHeight; // the first paint already used this height; only redraw on real changes
+  const later = () => { clearTimeout(t); t = setTimeout(draw, 150); };
+  window.addEventListener("resize", later);
+  // page height changes when sections open or the state changes
+  new ResizeObserver(() => { const h = document.body.scrollHeight; if (Math.abs(h - lastH) > 40) { lastH = h; later(); } }).observe(document.body);
   return true;
 }
