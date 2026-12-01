@@ -1,8 +1,8 @@
 import {
   REDIRECT_URI, validClientId, decodeConfig, makeVerifier, codeChallenge,
   buildAuthorizeUrl, parseCallback, exchangeCode, buildShortcutsUrl, isIPhone,
-} from "./lib.js";
-import { paintGradient } from "./bg.js";
+} from "./lib.js?v=3";
+import { paintGradient } from "./bg.js?v=3";
 
 // sessionStorage: one sign-in attempt. localStorage: survives Safari reloading the tab
 // while the user is away installing shortcuts; cleared after a successful hand-off.

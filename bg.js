@@ -94,6 +94,17 @@ export function paintGradient(canvas, { colors = PALETTE, chaos = 0.4, grain = 0
     gl.viewport(0, 0, w, h);
     gl.uniform2f(u("u_resolution"), w, h);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    matchBars(w, h);
+  };
+  // iPhone Safari paints the status bar (and the strip below its toolbar) with the page's CSS background
+  // color, not the canvas. Set that color to the average of the gradient's top row so the bars blend in.
+  const matchBars = (w, h) => {
+    const row = new Uint8Array(w * 4);
+    gl.readPixels(0, h - 1, w, 1, gl.RGBA, gl.UNSIGNED_BYTE, row);
+    let r = 0, g = 0, b = 0;
+    for (let i = 0; i < row.length; i += 4) { r += row[i]; g += row[i + 1]; b += row[i + 2]; }
+    const n = row.length / 4;
+    document.documentElement.style.backgroundColor = `rgb(${Math.round(r / n)}, ${Math.round(g / n)}, ${Math.round(b / n)})`;
   };
   draw();
   requestAnimationFrame(() => canvas.classList.add("on")); // fade in after the first frame is drawn
