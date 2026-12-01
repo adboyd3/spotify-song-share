@@ -18,11 +18,13 @@ main[data-state="loading"] [data-show]:not([data-show~="loading"]) { display: no
 main { opacity: 0; transition: opacity .35s ease-out; }
 main.ready { opacity: 1; }
 
-html { -webkit-text-size-adjust: 100%; background: #121212; }
+html { -webkit-text-size-adjust: 100%; background: #0f1f15; } /* dark green, close to the gradient, for any edge the canvas misses */
 html.no-gl { background: linear-gradient(170deg, #121212 0%, #0d5c2b 60%, #1db954 100%) #121212; } /* bg.js sets this when WebGL is unavailable */
 body { margin: 0; min-height: 100vh; position: relative; color: var(--text); font: 400 17px/1.55 var(--font); -webkit-font-smoothing: antialiased; }
 /* scrolls with the page: bg.js sizes it to the full document height */
-canvas.bg { position: absolute; top: 0; left: 0; width: 100%; z-index: -1; display: block; opacity: 0; transition: opacity .9s ease-out; }
+/* Fixed to the screen at the "large" viewport height, so on iPhone it also fills the strips behind the
+   status bar and Safari's toolbar. The pages fit one screen, so nothing scrolls over it. */
+canvas.bg { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; display: block; opacity: 0; transition: opacity .9s ease-out; }
 canvas.bg.on { opacity: 1; } /* fades in once, after the first draw */
 
 .skip { position: absolute; left: 1rem; top: -4rem; background: #fff; color: var(--ink); padding: .6rem 1rem; border-radius: 999px; z-index: 10; }
@@ -265,3 +267,9 @@ main[data-state="setup"] .wizard .stepbar { margin-top: var(--title-gap); } /* c
 .no-anim, .no-anim * { transition: none !important; }
 /* setup: the page is exactly one screen tall; app.js leaves 1.25rem under the nav bar, so no extra bottom padding */
 body:has(main[data-state="setup"]) .wrap { padding-bottom: 0; }
+/* renew: one screen, title and card centered as a group, same title-to-card gap as setup */
+body:has(main[data-state="renew"]) { --title-gap: clamp(2.5rem, 10vw, 4.5rem); }
+body:has(main[data-state="renew"]) .wrap { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+main[data-state="renew"] { min-height: calc(100svh - 2.5rem); display: flex; flex-direction: column; justify-content: center; }
+main[data-state="renew"] .hero { margin-bottom: var(--title-gap); }
+main[data-state="renew"] #content > .panel { padding: 1.75rem 1.5rem; }

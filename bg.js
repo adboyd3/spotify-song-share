@@ -87,9 +87,6 @@ export function paintGradient(canvas, { colors = PALETTE, chaos = 0.4, grain = 0
   gl.uniform1f(u("chaosFactor"), chaos / 2);
 
   const draw = () => {
-    // cover the whole page so the gradient scrolls with the content
-    canvas.style.height = "0px"; // measure the content, not the old canvas
-    canvas.style.height = Math.max(document.documentElement.scrollHeight, window.innerHeight) + "px";
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
     if (!w || !h) return;
