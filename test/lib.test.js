@@ -29,7 +29,7 @@ test("config encodes non-ASCII names", () => {
 });
 
 test("PKCE RFC 7636 vector", async () => {
-  assert.equal(await codeChallenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"), "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuJjtW2cpMM");
+  assert.equal(await codeChallenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"), "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM");
   const v = await makeVerifier();
   assert.equal(v.length, 64);
   assert.match(v, /^[A-Za-z0-9\-._~]+$/);
