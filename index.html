@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Spotify Song Share setup</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="index">
+<main data-state="loading">
+
+  <section data-show="need-link">
+    <h1>Spotify Song Share</h1>
+    <p>Use the link Alex texted you.</p>
+  </section>
+
+  <section data-show="not-iphone" class="banner">
+    <p><strong>Open this link on your iPhone.</strong> The shortcuts and the Spotify sign-in only work there.</p>
+  </section>
+
+  <section data-show="renew">
+    <h1>Renew your Spotify sign-in</h1>
+    <p>Spotify asks you to sign in again every 6 months. Tap the button and then Agree.</p>
+    <button class="primary" data-action="sign-in-renew">Sign in with Spotify</button>
+  </section>
+
+  <div data-show="setup not-iphone">
+    <h1><span data-field="greeting">Hi</span>, let's set up Spotify Song Share</h1>
+    <p>When you're done, one tap sends the song playing on your Spotify as an Apple Music link. Takes about 5 minutes.</p>
+
+    <section class="step">
+      <h2><span class="num">1</span> Install the two shortcuts</h2>
+      <p>Tap each button, then tap <b>Add Shortcut</b>. Come back here after each one.</p>
+      <a class="button" href="shortcuts/Spotify%20Setup.shortcut">Get "Spotify Setup"</a>
+      <a class="button" href="shortcuts/Send%20Spotify%20Song.shortcut">Get "Send Spotify Song"</a>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">2</span> Your Spotify app</h2>
+      <p>Spotify needs this address in your app's settings:</p>
+      <div class="copyrow"><code data-field="redirect"></code><button data-copy="redirect">Copy</button></div>
+
+      <details open>
+        <summary>I already have a Spotify developer app</summary>
+        <ol>
+          <li>Open <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> and sign in.</li>
+          <li>Tap your app, then <b>Settings</b>, then <b>Edit</b>.</li>
+          <li>Under <b>Redirect URIs</b>, paste the address above, tap <b>Add</b>, then <b>Save</b> at the bottom.</li>
+          <li>On the same Settings page, copy the <b>Client ID</b>.</li>
+        </ol>
+      </details>
+
+      <details>
+        <summary>I don't have one yet (create it)</summary>
+        <ol>
+          <li>Open <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> and sign in with your Spotify account (it needs Premium). Accept the terms if asked.</li>
+          <li>Tap <b>Create app</b>.</li>
+          <li>App name: <span class="copyrow inline"><code>Song Share</code><button data-copy-text="Song Share">Copy</button></span></li>
+          <li>App description: <span class="copyrow inline"><code>Sends my current song to a friend</code><button data-copy-text="Sends my current song to a friend">Copy</button></span></li>
+          <li>Redirect URIs: paste the address from above and tap <b>Add</b>.</li>
+          <li>Under "Which API/SDKs are you planning to use?", tick <b>Web API</b>.</li>
+          <li>Tick the terms box and tap <b>Save</b>.</li>
+          <li>Tap <b>Settings</b> and copy the <b>Client ID</b>.</li>
+        </ol>
+      </details>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">3</span> Sign in</h2>
+      <label for="client-id">Paste your Client ID</label>
+      <input id="client-id" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="32 letters and numbers">
+      <p class="error" data-field="client-id-error" hidden>That doesn't look like a Client ID. It's 32 letters and numbers, on your app's Settings page.</p>
+      <button class="primary" data-action="sign-in-setup" disabled>Sign in with Spotify</button>
+      <p class="small">Spotify will ask you to Agree. Then Shortcuts opens and says Done.</p>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">4</span> Add the Control Center button</h2>
+      <ol>
+        <li>Swipe down from the top-right corner to open Control Center.</li>
+        <li>Already have a button for the old shortcut? Long-press it, then pick <b>Send Spotify Song</b>.</li>
+        <li>Otherwise tap <b>+</b>, then <b>Add a Control</b>, search <b>Shortcut</b>, and pick <b>Send Spotify Song</b>.</li>
+      </ol>
+      <p>That's it. Tap the button whenever you want to send what's playing.</p>
+    </section>
+  </div>
+
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

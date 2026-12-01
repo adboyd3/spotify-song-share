@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Spotify Song Share sign-in</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-page="callback">
+<main data-state="loading">
+  <section data-show="loading"><p>Finishing sign-in…</p></section>
+
+  <section data-show="handing-off">
+    <h1>Opening Shortcuts…</h1>
+    <p>If nothing happens, tap the button. Shortcuts will say <b>Done</b>.</p>
+    <a class="button primary" data-field="handoff-link" href="#">Open Shortcuts</a>
+  </section>
+
+  <section data-show="cancelled">
+    <h1>You cancelled</h1>
+    <p>No problem. Tap Start again when you're ready.</p>
+    <a class="button primary" data-field="start-again" href="../">Start again</a>
+  </section>
+
+  <section data-show="expired">
+    <h1>This sign-in link expired</h1>
+    <p>Go back to the setup page and tap Sign in with Spotify again.</p>
+    <a class="button primary" data-field="start-again" href="../">Back to setup</a>
+  </section>
+
+  <section data-show="error">
+    <h1>Sign-in didn't work</h1>
+    <p>Spotify said: <code data-field="error-code"></code></p>
+    <p>Check the Client ID and that the address in step 2 is saved in your Spotify app, then try again. If it keeps failing, send Alex a screenshot of this page.</p>
+    <a class="button primary" data-field="start-again" href="../">Back to setup</a>
+  </section>
+</main>
+<script type="module" src="../app.js"></script>
+</body>
+</html>
