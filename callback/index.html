@@ -26,6 +26,7 @@
         <div data-show="handing-off"><h1>Handing over to Shortcuts</h1><p class="lede">Shortcuts will open and say Done.</p></div>
         <div data-show="cancelled"><h1>You cancelled</h1><p class="lede">No problem. Start again when you're ready.</p></div>
         <div data-show="expired"><h1>This sign-in timed out</h1><p class="lede">Go back to the setup page and tap Sign in with Spotify again.</p></div>
+        <div data-show="done"><h1>All set</h1><p class="lede">If Shortcuts said Done, you're finished. You can close this tab.</p></div>
         <div data-show="error"><h1>Sign-in didn't work</h1><p class="lede">Spotify said <code data-field="error-code"></code>.</p></div>
       </div>
 
@@ -34,6 +35,11 @@
           <h2>Nothing happened?</h2>
           <p>Tap the button. If your iPhone asks to open Shortcuts, tap Open.</p>
           <a class="btn primary" data-field="handoff-link" href="#">Open Shortcuts <span class="arrow" aria-hidden="true">→</span></a>
+        </section>
+        <section class="panel" data-show="done">
+          <h2>Didn't see Done?</h2>
+          <p>Go back to the setup page and sign in once more.</p>
+          <a class="btn" data-field="start-again" href="../">Back to setup <span class="arrow" aria-hidden="true">→</span></a>
         </section>
         <section class="panel" data-show="cancelled expired">
           <h2>Try again</h2>

@@ -47,15 +47,16 @@ function initIndex() {
   const params = new URLSearchParams(location.search);
   const renewId = params.get("renew") === "1" ? validClientId(params.get("client_id")) : null;
   const fromLink = decodeConfig(location.hash);
+  const onIPhone = isIPhone(navigator.userAgent);
   if (fromLink) {
-    L.setItem("sss_config", JSON.stringify(fromLink));
+    if (onIPhone) L.setItem("sss_config", JSON.stringify(fromLink));
+    else L.removeItem("sss_config"); // only an iPhone visit needs it for the Spotify round trip
     history.replaceState(null, "", location.pathname + location.search);
   }
   let config = fromLink;
   if (!config && !renewId) {
     try { config = JSON.parse(L.getItem("sss_config") || "null"); } catch { config = null; }
   }
-  const onIPhone = isIPhone(navigator.userAgent);
 
   for (const el of field("redirect")) el.textContent = REDIRECT_URI;
   for (const el of document.querySelectorAll("[data-mark-done]")) el.addEventListener("click", () => markDone(el));
@@ -99,16 +100,21 @@ function initIndex() {
 async function initCallback() {
   const mode = S.getItem("sss_mode");
   const clientId = L.getItem("sss_client_id");
-  const back = mode === "renew" && clientId ? `../?client_id=${clientId}&renew=1` : "../";
+  const hasConfig = !!L.getItem("sss_config");
+  // Renewing, or the first setup already finished (config gone): send them to the renew page.
+  const back = clientId && (mode === "renew" || !hasConfig) ? `../?client_id=${clientId}&renew=1` : "../";
   for (const el of field("start-again")) el.href = back;
 
   const cb = parseCallback(location.search);
   history.replaceState(null, "", location.pathname); // keep the code out of history
+  // Safari often reloads this tab when you come back from Shortcuts; the code is gone by then.
+  if (cb.error === "missing_code" && S.getItem("sss_handed_off")) { setState("done"); return; }
   if (cb.error === "access_denied") { setState("cancelled"); return; }
   if (cb.error) { for (const el of field("error-code")) el.textContent = cb.error; setState("error"); return; }
 
   const verifier = S.getItem("sss_verifier");
   if (!verifier || !clientId || cb.state !== S.getItem("sss_state")) { setState("expired"); return; }
+  if (mode === "setup" && !hasConfig) { setState("expired"); return; } // check before spending the code
 
   const result = await exchangeCode({ clientId, code: cb.code, verifier });
   if (result.error) { for (const el of field("error-code")) el.textContent = result.error; setState("error"); return; }
@@ -123,6 +129,7 @@ async function initCallback() {
   }
   for (const k of ["sss_verifier", "sss_state", "sss_mode"]) S.removeItem(k);
   L.removeItem("sss_config");
+  S.setItem("sss_handed_off", "1");
 
   const url = buildShortcutsUrl(payload);
   for (const el of field("handoff-link")) el.href = url;
