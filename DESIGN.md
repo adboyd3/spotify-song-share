@@ -33,3 +33,8 @@ Screenshot:  the record above "Hi Ryan, let's get your songs to Alex"
 - Buttons: primary is a black pill whose white arrow slides on press; secondary is a white pill with a hairline border that lifts on press. Hover only refines; nothing depends on hover (touch first).
 - Genericness check: a generic model would make a dark green Spotify clone with glass cards. Changed to light paper ground with green only on the record label, so it reads as a quiet utility, not a Spotify knock-off.
 - Idle: the record turns slowly; that is the page's only ambient motion.
+
+## Revision 2026-12-01 (Alex's direction)
+- Background: grainy gradient ported from noiseandgradient.com's own shader (bg.js), colors #ed625d #42b6c6 #f79f88 #b2dfe6 #03232d, chaos 0.4, grain 0.35, fixed seed 8 so every visit looks the same. Drawn once with WebGL; CSS gradient fallback.
+- UI is flat: navy panels, white text, white and coral pill buttons, no shadows, no glass. The record is removed.
+- Fonts match the VOLPB site: Bitter (headings) and Public Sans (text), self-hosted.

@@ -2,6 +2,7 @@ import {
   REDIRECT_URI, validClientId, decodeConfig, makeVerifier, codeChallenge,
   buildAuthorizeUrl, parseCallback, exchangeCode, buildShortcutsUrl, isIPhone,
 } from "./lib.js";
+import { paintGradient } from "./bg.js";
 
 // sessionStorage: one sign-in attempt. localStorage: survives Safari reloading the tab
 // while the user is away installing shortcuts; cleared after a successful hand-off.
@@ -136,6 +137,9 @@ async function initCallback() {
   setState("handing-off");
   location.href = url;
 }
+
+const bg = document.querySelector("canvas.bg");
+if (bg) paintGradient(bg, { seed: 8 });
 
 if (document.body.dataset.page === "callback") initCallback();
 else initIndex();
