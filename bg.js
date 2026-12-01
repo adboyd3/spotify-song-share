@@ -47,9 +47,19 @@ void main() {
   vec4 col = whatColor(w + offset * chaosFactor);
   // Fade to one flat color at the top and bottom edges. iPhone Safari paints its status bar and the
   // strip under its toolbar in the page's CSS background color (the same color), so there's no seam.
+  // The grain fades out too: Safari's bars are flat, so a grainy edge would still show a seam.
+  // Near the edge the colors are also softened (blended toward a blurred, low-detail sample) before
+  // reaching the flat color, so there's no visible band.
   float edge = min(gl_FragCoord.y, u_resolution.y - gl_FragCoord.y);
-  vec3 rgb = mix(edgeColor, col.rgb, smoothstep(0., edgePx, edge));
-  gl_FragColor = vec4(rgb + grain, 1.0);
+  float k = edge / edgePx;
+  float t = clamp(k, 0., 1.);
+  t = t * t * t * (t * (t * 6. - 15.) + 10.); // smootherstep: no visible start or end of the fade
+  vec2 px = 40. / u_resolution.xy;
+  vec3 soft = (whatColor(warp(st + vec2(px.x, 0.))).rgb + whatColor(warp(st - vec2(px.x, 0.))).rgb
+             + whatColor(warp(st + vec2(0., px.y))).rgb + whatColor(warp(st - vec2(0., px.y))).rgb) * .25;
+  vec3 base = mix(soft, col.rgb, smoothstep(0., 1.6, k)); // sharp detail returns only well inside the page
+  vec3 rgb = mix(edgeColor, base, t);
+  gl_FragColor = vec4(rgb + grain * t, 1.0);
 }`;
 const VERT = `attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }`;
 
@@ -101,7 +111,7 @@ export function paintGradient(canvas, { colors = PALETTE, chaos = 0.4, grain = 0
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     gl.viewport(0, 0, w, h);
     gl.uniform2f(u("u_resolution"), w, h);
-    gl.uniform1f(u("edgePx"), 72 * dpr);
+    gl.uniform1f(u("edgePx"), 230 * dpr);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
