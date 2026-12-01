@@ -2,41 +2,57 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<title>Spotify Song Share sign-in</title>
+<meta name="theme-color" content="#f6f6f3">
+<title>Song Share sign-in</title>
+<meta name="description" content="Finishing your Spotify sign-in.">
+<link rel="preload" href="../fonts/satoshi-900-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../style.css">
 </head>
 <body data-page="callback">
-<main data-state="loading">
-  <section data-show="loading"><p>Finishing sign-in…</p></section>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="../"><i aria-hidden="true"></i>Song Share</a>
+    <small>For iPhone</small>
+  </header>
 
-  <section data-show="handing-off">
-    <h1>Opening Shortcuts…</h1>
-    <p>If nothing happens, tap the button. Shortcuts will say <b>Done</b>.</p>
-    <a class="button primary" data-field="handoff-link" href="#">Open Shortcuts</a>
-  </section>
+  <main data-state="loading">
+    <div class="layout">
+      <div class="hero">
+        <div class="record" role="img" aria-label="A spinning record"></div>
+        <div data-show="loading"><h1>One moment</h1><p class="lede">Finishing your Spotify sign-in.</p></div>
+        <div data-show="handing-off"><h1>Handing over to Shortcuts</h1><p class="lede">Shortcuts will open and say Done.</p></div>
+        <div data-show="cancelled"><h1>You cancelled</h1><p class="lede">No problem. Start again when you're ready.</p></div>
+        <div data-show="expired"><h1>This sign-in timed out</h1><p class="lede">Go back to the setup page and tap Sign in with Spotify again.</p></div>
+        <div data-show="error"><h1>Sign-in didn't work</h1><p class="lede">Spotify said <code data-field="error-code"></code>.</p></div>
+      </div>
 
-  <section data-show="cancelled">
-    <h1>You cancelled</h1>
-    <p>No problem. Tap Start again when you're ready.</p>
-    <a class="button primary" data-field="start-again" href="../">Start again</a>
-  </section>
-
-  <section data-show="expired">
-    <h1>This sign-in link expired</h1>
-    <p>Go back to the setup page and tap Sign in with Spotify again.</p>
-    <a class="button primary" data-field="start-again" href="../">Back to setup</a>
-  </section>
-
-  <section data-show="error">
-    <h1>Sign-in didn't work</h1>
-    <p>Spotify said: <code data-field="error-code"></code></p>
-    <p>Check the Client ID and that the address in step 2 is saved in your Spotify app, then try again. If it keeps failing, send Alex a screenshot of this page.</p>
-    <a class="button primary" data-field="start-again" href="../">Back to setup</a>
-  </section>
-</main>
+      <div>
+        <section class="panel" data-show="handing-off">
+          <h2>Nothing happened?</h2>
+          <p>Tap the button. If your iPhone asks to open Shortcuts, tap Open.</p>
+          <a class="btn primary" data-field="handoff-link" href="#">Open Shortcuts <span class="arrow" aria-hidden="true">→</span></a>
+        </section>
+        <section class="panel" data-show="cancelled expired">
+          <h2>Try again</h2>
+          <p>It takes one tap and Agree.</p>
+          <a class="btn primary" data-field="start-again" href="../">Back to setup <span class="arrow" aria-hidden="true">→</span></a>
+        </section>
+        <section class="panel" data-show="error">
+          <h2>What to check</h2>
+          <ol class="howto">
+            <li>The Client ID is the one on your Spotify app's Settings page.</li>
+            <li>The address from step 2 is saved under Redirect URIs, and you tapped Save.</li>
+          </ol>
+          <p class="small">Still stuck? Send Alex a screenshot of this page.</p>
+          <a class="btn primary" data-field="start-again" href="../">Back to setup <span class="arrow" aria-hidden="true">→</span></a>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
 <script type="module" src="../app.js"></script>
 </body>
 </html>

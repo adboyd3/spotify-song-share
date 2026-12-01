@@ -6,10 +6,10 @@ import {
 } from "../lib.js";
 
 const b64url = (s) => Buffer.from(s).toString("base64url");
-const cfg = { name: "Ryan", send_to: "+15555550100", squigly_key: "sq_live_test" };
+const cfg = { name: "Ryan", send_to: "+15555550100", squigly_key: "sq_fake_test" };
 
 test("validClientId", () => {
-  assert.equal(validClientId(" F89B02ECC80E411A99F426520FCBA62C\n"), "f89b02ecc80e411a99f426520fcba62c");
+  assert.equal(validClientId(" 0123456789ABCDEF0123456789ABCDEF\n"), "0123456789abcdef0123456789abcdef");
   assert.equal(validClientId("abc"), null);
   assert.equal(validClientId("g".repeat(32)), null);
   assert.equal(validClientId(undefined), null);

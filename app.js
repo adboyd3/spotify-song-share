@@ -21,6 +21,14 @@ function localDate(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
+function markDone(el) {
+  const step = el.closest(".step");
+  if (!step) return;
+  step.classList.add("done");
+  const prev = step.previousElementSibling; // reaching a later step implies the earlier one is done
+  if (prev && step.dataset.step === "3") prev.classList.add("done");
+}
+
 function randomState() {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 }
@@ -50,6 +58,7 @@ function initIndex() {
   const onIPhone = isIPhone(navigator.userAgent);
 
   for (const el of field("redirect")) el.textContent = REDIRECT_URI;
+  for (const el of document.querySelectorAll("[data-mark-done]")) el.addEventListener("click", () => markDone(el));
   for (const btn of document.querySelectorAll("[data-copy], [data-copy-text]")) {
     btn.addEventListener("click", async () => {
       const text = btn.dataset.copyText ?? REDIRECT_URI;
@@ -76,6 +85,8 @@ function initIndex() {
     const id = validClientId(input.value);
     btn.disabled = !id || !onIPhone;
     err.hidden = !input.value.trim() || !!id;
+    input.setAttribute("aria-invalid", String(!err.hidden));
+    if (id) markDone(input);
     return id;
   };
   input.value = L.getItem("sss_client_id") || "";
