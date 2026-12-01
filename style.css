@@ -133,3 +133,4 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
 .copyrow .btn.small:hover { background: var(--sky); color: var(--navy); }
 .mark { padding: .45rem 0; }
 .notice + .steps, .notice + .panel { margin-top: .75rem; }
+canvas.bg { filter: brightness(.62) saturate(1.15); }
