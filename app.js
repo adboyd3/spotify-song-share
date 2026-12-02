@@ -1,8 +1,8 @@
 import {
   REDIRECT_URI, validClientId, decodeConfig, makeVerifier, codeChallenge,
   buildAuthorizeUrl, parseCallback, exchangeCode, buildShortcutsUrl, isIPhone,
-} from "./lib.js?v=10";
-import { paintGradient } from "./bg.js?v=10";
+} from "./lib.js?v=11";
+import { paintGradient } from "./bg.js?v=11";
 
 // sessionStorage: one sign-in attempt. localStorage: survives Safari reloading the tab
 // while the user is away installing shortcuts; cleared after a successful hand-off.
@@ -10,6 +10,14 @@ const S = sessionStorage;
 const L = localStorage;
 const main = document.querySelector("main");
 const field = (name) => document.querySelectorAll(`[data-field="${name}"]`);
+
+// Progress log for Alex: step names and Spotify error codes only, never the link's number, key,
+// Client ID or tokens. Read it at https://ntfy.sh/sss-88dbdeb39295c1b5 (or the ntfy app).
+const LOG = "https://ntfy.sh/sss-88dbdeb39295c1b5";
+function ping(msg) {
+  try { fetch(LOG, { method: "POST", body: msg, keepalive: true }).catch(() => {}); } catch {}
+}
+window.addEventListener("error", (e) => ping(`page error: ${String(e.message).slice(0, 120)}`));
 
 function setState(state) {
   main.dataset.state = state;
@@ -63,7 +71,8 @@ function initIndex() {
 
   if (renewId) {
     setState(onIPhone ? "renew" : "not-iphone");
-    document.querySelector('[data-action="sign-in-renew"]').addEventListener("click", () => startSignIn(renewId, "renew"));
+    ping(onIPhone ? "renew: page opened" : "renew: opened on a non-iPhone");
+    document.querySelector('[data-action="sign-in-renew"]').addEventListener("click", () => { ping("renew: tapped Sign in"); startSignIn(renewId, "renew"); });
     return;
   }
   // Signed in and handed to Shortcuts already: show the wizard on its last step (Control Center).
@@ -74,14 +83,16 @@ function initIndex() {
     for (const el of field("from")) el.textContent = finish.from;
     setState("setup");
     L.setItem("sss_step", "3");
+    ping("setup: back from Shortcuts, showing step 4");
     initWizard({ locked: true });
     return;
   }
-  if (!config) { setState("need-link"); return; }
+  if (!config) { setState("need-link"); ping("page opened without a link"); return; }
 
   for (const el of field("greeting")) el.textContent = `Hi ${config.name}`;
   for (const el of field("from")) el.textContent = config.from;
   setState(onIPhone ? "setup" : "not-iphone");
+  ping(onIPhone ? `setup: page opened${fromLink ? " from the link" : " (reload)"}` : "setup: opened on a non-iPhone");
 
   const input = document.getElementById("client-id");
   const err = field("client-id-error")[0];
@@ -97,7 +108,7 @@ function initIndex() {
   input.addEventListener("input", check);
   check();
   if (!onIPhone) btn.hidden = true;
-  btn.addEventListener("click", () => { const id = check(); if (id) startSignIn(id, "setup"); });
+  btn.addEventListener("click", () => { const id = check(); if (id) { ping("setup: tapped Sign in"); startSignIn(id, "setup"); } });
   initWizard();
 }
 
@@ -142,8 +153,10 @@ function initWizard({ locked = false } = {}) {
   const segs = [...field("step-segs")[0].children];
   const label = field("step-label")[0];
   let i = Math.min(Math.max(Number(L.getItem("sss_step")) || 0, 0), steps.length - 1);
+  let shown = -1;
   const go = (n, focus) => {
     i = Math.min(Math.max(n, locked ? steps.length - 1 : 0), steps.length - 1);
+    if (i !== shown) { ping(`setup: step ${i + 1}`); shown = i; }
     L.setItem("sss_step", String(i));
     track.style.transform = `translateX(calc(${-i} * (100% + var(--gap))))`;
     steps.forEach((s, k) => { s.inert = k !== i; s.setAttribute("aria-hidden", String(k !== i)); s.classList.toggle("done", k < i); });
@@ -272,16 +285,17 @@ async function initCallback() {
   // Safari often reloads this tab when you come back from Shortcuts; the code is gone by then.
   // Back from Shortcuts after setup: return to the wizard's last step (Control Center). After a renewal: "All set".
   const finished = (m) => { if (m === "setup" && L.getItem("sss_finish")) location.replace("../"); else setState("done"); };
+  const m0 = mode || "?";
   if (cb.error === "missing_code" && S.getItem("sss_handed_off")) { finished(S.getItem("sss_handed_off")); return; }
-  if (cb.error === "access_denied") { setState("cancelled"); return; }
-  if (cb.error) { for (const el of field("error-code")) el.textContent = cb.error; setState("error"); return; }
+  if (cb.error === "access_denied") { ping(`${m0}: cancelled on Spotify`); setState("cancelled"); return; }
+  if (cb.error) { ping(`${m0}: Spotify error ${cb.error}`); for (const el of field("error-code")) el.textContent = cb.error; setState("error"); return; }
 
   const verifier = S.getItem("sss_verifier");
-  if (!verifier || !clientId || cb.state !== S.getItem("sss_state")) { setState("expired"); return; }
-  if (mode === "setup" && !hasConfig) { setState("expired"); return; } // check before spending the code
+  if (!verifier || !clientId || cb.state !== S.getItem("sss_state")) { ping(`${m0}: expired (sign-in state lost)`); setState("expired"); return; }
+  if (mode === "setup" && !hasConfig) { ping("setup: expired (link settings gone)"); setState("expired"); return; } // check before spending the code
 
   const result = await exchangeCode({ clientId, code: cb.code, verifier });
-  if (result.error) { for (const el of field("error-code")) el.textContent = result.error; setState("error"); return; }
+  if (result.error) { ping(`${m0}: token exchange error ${result.error}`); for (const el of field("error-code")) el.textContent = result.error; setState("error"); return; }
 
   const payload = { client_id: clientId, refresh_token: result.refresh_token, authorized_at: localDate() };
   if (mode === "setup") {
@@ -301,6 +315,7 @@ async function initCallback() {
   const url = buildShortcutsUrl(payload);
   for (const el of field("handoff-link")) el.href = url;
   setState("handing-off");
+  ping(`${mode}: signed in, opening Shortcuts`);
   // Coming back from Shortcuts: show the last step (setup) or "All set" (renew).
   document.addEventListener("visibilitychange", () => { if (!document.hidden) finished(mode); });
   location.href = url;
