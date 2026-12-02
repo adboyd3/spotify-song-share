@@ -1,8 +1,8 @@
 import {
   REDIRECT_URI, validClientId, decodeConfig, makeVerifier, codeChallenge,
   buildAuthorizeUrl, parseCallback, exchangeCode, buildShortcutsUrl, isIPhone,
-} from "./lib.js?v=11";
-import { paintGradient } from "./bg.js?v=11";
+} from "./lib.js?v=12";
+import { paintGradient } from "./bg.js?v=12";
 
 // sessionStorage: one sign-in attempt. localStorage: survives Safari reloading the tab
 // while the user is away installing shortcuts; cleared after a successful hand-off.
@@ -17,7 +17,9 @@ const LOG = "https://ntfy.sh/sss-88dbdeb39295c1b5";
 function ping(msg) {
   try { fetch(LOG, { method: "POST", body: msg, keepalive: true }).catch(() => {}); } catch {}
 }
-window.addEventListener("error", (e) => ping(`page error: ${String(e.message).slice(0, 120)}`));
+// error codes only: letters, digits and _ (Spotify codes look like invalid_grant); anything else is "other"
+const code = (v) => (/^[a-z0-9_]{1,40}$/i.test(String(v)) ? String(v) : "other");
+window.addEventListener("error", () => ping("page error (script failed)"));
 
 function setState(state) {
   main.dataset.state = state;
@@ -288,14 +290,14 @@ async function initCallback() {
   const m0 = mode || "?";
   if (cb.error === "missing_code" && S.getItem("sss_handed_off")) { finished(S.getItem("sss_handed_off")); return; }
   if (cb.error === "access_denied") { ping(`${m0}: cancelled on Spotify`); setState("cancelled"); return; }
-  if (cb.error) { ping(`${m0}: Spotify error ${cb.error}`); for (const el of field("error-code")) el.textContent = cb.error; setState("error"); return; }
+  if (cb.error) { ping(`${m0}: Spotify error ${code(cb.error)}`); for (const el of field("error-code")) el.textContent = cb.error; setState("error"); return; }
 
   const verifier = S.getItem("sss_verifier");
   if (!verifier || !clientId || cb.state !== S.getItem("sss_state")) { ping(`${m0}: expired (sign-in state lost)`); setState("expired"); return; }
   if (mode === "setup" && !hasConfig) { ping("setup: expired (link settings gone)"); setState("expired"); return; } // check before spending the code
 
   const result = await exchangeCode({ clientId, code: cb.code, verifier });
-  if (result.error) { ping(`${m0}: token exchange error ${result.error}`); for (const el of field("error-code")) el.textContent = result.error; setState("error"); return; }
+  if (result.error) { ping(`${m0}: token exchange error ${code(result.error)}`); for (const el of field("error-code")) el.textContent = result.error; setState("error"); return; }
 
   const payload = { client_id: clientId, refresh_token: result.refresh_token, authorized_at: localDate() };
   if (mode === "setup") {
