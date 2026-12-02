@@ -273,3 +273,12 @@ body:has(main[data-state="renew"]) .wrap { padding-top: 1.25rem; padding-bottom:
 main[data-state="renew"] { min-height: calc(100svh - 2.5rem); display: flex; flex-direction: column; justify-content: center; }
 main[data-state="renew"] .hero { margin-bottom: var(--title-gap); }
 main[data-state="renew"] #content > .panel { padding: 1.75rem 1.5rem; }
+/* swiping between steps */
+.viewport { touch-action: pan-y; }
+.track.dragging { transition: none; }
+/* text box: stays a full pill when focused (the generic 12px focus radius was overriding it) and shows
+   focus with a soft ring that fades in, instead of a square-cornered outline snapping on */
+.panel input, .panel input:focus, .panel input:focus-visible { border-radius: 999px; outline: none; }
+.panel input { transition: border-color .2s ease-out, box-shadow .2s ease-out; }
+.panel input:focus { border-color: var(--ink); box-shadow: 0 0 0 4px rgba(30, 215, 96, .35); }
+.panel input[aria-invalid="true"], .panel input[aria-invalid="true"]:focus { border-color: #e22134; box-shadow: 0 0 0 4px rgba(226, 33, 52, .2); }

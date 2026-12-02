@@ -1,8 +1,8 @@
 import {
   REDIRECT_URI, validClientId, decodeConfig, makeVerifier, codeChallenge,
   buildAuthorizeUrl, parseCallback, exchangeCode, buildShortcutsUrl, isIPhone,
-} from "./lib.js?v=6";
-import { paintGradient } from "./bg.js?v=6";
+} from "./lib.js?v=10";
+import { paintGradient } from "./bg.js?v=10";
 
 // sessionStorage: one sign-in attempt. localStorage: survives Safari reloading the tab
 // while the user is away installing shortcuts; cleared after a successful hand-off.
@@ -41,6 +41,7 @@ function initIndex() {
   const renewId = params.get("renew") === "1" ? validClientId(params.get("client_id")) : null;
   const fromLink = decodeConfig(location.hash);
   const onIPhone = isIPhone(navigator.userAgent);
+  if (fromLink) L.removeItem("sss_finish"); // a fresh link starts setup over
   if (fromLink) {
     if (onIPhone) L.setItem("sss_config", JSON.stringify(fromLink));
     else L.removeItem("sss_config"); // only an iPhone visit needs it for the Spotify round trip
@@ -63,6 +64,17 @@ function initIndex() {
   if (renewId) {
     setState(onIPhone ? "renew" : "not-iphone");
     document.querySelector('[data-action="sign-in-renew"]').addEventListener("click", () => startSignIn(renewId, "renew"));
+    return;
+  }
+  // Signed in and handed to Shortcuts already: show the wizard on its last step (Control Center).
+  let finish = null;
+  if (!config) { try { finish = JSON.parse(L.getItem("sss_finish") || "null"); } catch { finish = null; } }
+  if (!config && finish) {
+    for (const el of field("greeting")) el.textContent = `Hi ${finish.name}`;
+    for (const el of field("from")) el.textContent = finish.from;
+    setState("setup");
+    L.setItem("sss_step", "3");
+    initWizard({ locked: true });
     return;
   }
   if (!config) { setState("need-link"); return; }
@@ -91,7 +103,7 @@ function initIndex() {
 
 // One card at a time, sliding sideways, with a nav bar below it (Back, progress, Next). The card has
 // a fixed height (CSS); long steps scroll inside it. Remembers the step across trips to Shortcuts and the Spotify dashboard.
-function initWizard() {
+function initWizard({ locked = false } = {}) {
   const track = document.querySelector(".track");
   if (!track) return;
   const viewport = document.querySelector(".viewport");
@@ -131,14 +143,14 @@ function initWizard() {
   const label = field("step-label")[0];
   let i = Math.min(Math.max(Number(L.getItem("sss_step")) || 0, 0), steps.length - 1);
   const go = (n, focus) => {
-    i = Math.min(Math.max(n, 0), steps.length - 1);
+    i = Math.min(Math.max(n, locked ? steps.length - 1 : 0), steps.length - 1);
     L.setItem("sss_step", String(i));
     track.style.transform = `translateX(calc(${-i} * (100% + var(--gap))))`;
     steps.forEach((s, k) => { s.inert = k !== i; s.setAttribute("aria-hidden", String(k !== i)); s.classList.toggle("done", k < i); });
     segs.forEach((s, k) => s.classList.toggle("on", k <= i));
     label.textContent = `Step ${i + 1} of ${steps.length}`;
     // hidden buttons keep their slot (visibility), so the progress stays centered
-    back.disabled = i === 0;
+    back.disabled = i === 0 || locked; // after sign-in only the last step is left
     next.disabled = i === steps.length - 1;
     // focus the new card's title once the slide ends (or now, if there is no slide); the page never scrolls
     if (focus) {
@@ -151,13 +163,53 @@ function initWizard() {
       }
     }
   };
+  // after sign-in only the last step is left; earlier steps would need the setup link again
   next.addEventListener("click", () => go(i + 1, true));
   back.addEventListener("click", () => go(i - 1, true));
+
+  // Swipe between steps: the cards follow your finger, then snap to the next or previous step.
+  // touch-action: pan-y (CSS) leaves vertical scrolling inside a card to the browser.
+  let drag = null;
+  viewport.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "touch") return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, on: false };
+  });
+  viewport.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.on) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; } // a vertical scroll
+      if (Math.abs(dx) < 10) return;
+      drag.on = true;
+      track.classList.add("dragging");
+      try { viewport.setPointerCapture(e.pointerId); } catch {}
+    }
+    // resist past the first and last step
+    const edge = (i === 0 && dx > 0) || (i === steps.length - 1 && dx < 0);
+    drag.dx = edge ? dx / 3 : dx;
+    track.style.transform = `translateX(calc(${-i} * (100% + var(--gap)) + ${drag.dx}px))`;
+  });
+  const endDrag = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { on, dx } = drag;
+    drag = null;
+    if (!on) return;
+    track.classList.remove("dragging");
+    track.dataset.swiped = "1";
+    setTimeout(() => { delete track.dataset.swiped; }, 0);
+    const far = Math.abs(dx) > viewport.clientWidth * 0.2;
+    go(far ? i + (dx < 0 ? 1 : -1) : i, far);
+  };
+  viewport.addEventListener("pointerup", endDrag);
+  viewport.addEventListener("pointercancel", endDrag);
+  // a swipe that moved the cards shouldn't also count as a tap on a link or button
+  viewport.addEventListener("click", (e) => { if (track.dataset.swiped) { e.preventDefault(); e.stopPropagation(); delete track.dataset.swiped; } }, true);
   for (const h of track.querySelectorAll("h2")) h.tabIndex = -1;
   // Step 2's sections open and close in one motion: the section grows while the card scrolls so its
   // heading ends at the top of the scroll area. Both run on the same frames with the same easing.
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const ease = (t) => 1 - Math.pow(1 - t, 4); // fast start, soft landing
+  // ease in and out: a gentle start and a soft landing (a fast-start curve jumped on the first frames)
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   for (const d of track.querySelectorAll("details")) {
     const summary = d.querySelector("summary");
     const content = summary.nextElementSibling;
@@ -180,12 +232,15 @@ function initWizard() {
       d.open = true;
       const to = opening ? content.scrollHeight : 0;
       const scrollFrom = body.scrollTop;
-      const scrollTo = opening ? headingTop() : scrollFrom;
-      const t0 = performance.now(), dur = 380;
+      // closing: ease the scroll down to where it will have to end up, instead of the browser
+      // clamping it frame by frame as the content shrinks (that was the jank)
+      const scrollTo = opening ? headingTop() : Math.max(0, Math.min(scrollFrom, body.scrollHeight - (from - to) - body.clientHeight));
+      const t0 = performance.now(), dur = 440;
       const step = (now) => {
         const p = ease(Math.min((now - t0) / dur, 1));
         content.style.height = `${from + (to - from) * p}px`;
-        content.style.opacity = String(opening ? p : 1 - p);
+        const fade = Math.min(1, p * 1.4); // text fades a little ahead of the height
+        content.style.opacity = String(opening ? fade : 1 - fade);
         body.scrollTop = scrollFrom + (scrollTo - scrollFrom) * p;
         if (p < 1) { raf = requestAnimationFrame(step); return; }
         raf = 0;
@@ -215,7 +270,9 @@ async function initCallback() {
   const cb = parseCallback(location.search);
   history.replaceState(null, "", location.pathname); // keep the code out of history
   // Safari often reloads this tab when you come back from Shortcuts; the code is gone by then.
-  if (cb.error === "missing_code" && S.getItem("sss_handed_off")) { setState("done"); return; }
+  // Back from Shortcuts after setup: return to the wizard's last step (Control Center). After a renewal: "All set".
+  const finished = (m) => { if (m === "setup" && L.getItem("sss_finish")) location.replace("../"); else setState("done"); };
+  if (cb.error === "missing_code" && S.getItem("sss_handed_off")) { finished(S.getItem("sss_handed_off")); return; }
   if (cb.error === "access_denied") { setState("cancelled"); return; }
   if (cb.error) { for (const el of field("error-code")) el.textContent = cb.error; setState("error"); return; }
 
@@ -233,15 +290,19 @@ async function initCallback() {
     if (!cfg) { setState("expired"); return; }
     payload.send_to = cfg.send_to;
     payload.squigly_key = cfg.squigly_key;
+    // only the names, for the wizard's last step; the number and key are cleared below
+    L.setItem("sss_finish", JSON.stringify({ name: cfg.name, from: cfg.from || "Alex" }));
   }
   for (const k of ["sss_verifier", "sss_state", "sss_mode"]) S.removeItem(k);
   L.removeItem("sss_config");
   L.removeItem("sss_step");
-  S.setItem("sss_handed_off", "1");
+  S.setItem("sss_handed_off", mode);
 
   const url = buildShortcutsUrl(payload);
   for (const el of field("handoff-link")) el.href = url;
   setState("handing-off");
+  // Coming back from Shortcuts: show the last step (setup) or "All set" (renew).
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) finished(mode); });
   location.href = url;
 }
 

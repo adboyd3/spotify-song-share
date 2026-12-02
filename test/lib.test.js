@@ -81,7 +81,7 @@ test("exchangeCode", async () => {
 
 test("shortcuts URL", () => {
   const url = buildShortcutsUrl({ a: "b c&d" });
-  const prefix = "shortcuts://run-shortcut?name=Send%20Spotify%20Song&input=text&text=";
+  const prefix = "shortcuts://run-shortcut?name=Current%20Song%20to%20Alex&input=text&text=";
   assert.ok(url.startsWith(prefix));
   assert.deepEqual(JSON.parse(decodeURIComponent(url.slice(prefix.length))), { a: "b c&d" });
 });

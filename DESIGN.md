@@ -1,7 +1,7 @@
 # Spotify Song Share: design
 
 ## Brief
-- Subject: a one-time setup page (plus a 6-monthly renewal) for the "Send Spotify Song" shortcut.
+- Subject: a one-time setup page (plus a 6-monthly renewal) for the "Current Song to Alex" shortcut.
 - Audience: one friend at a time, on an iPhone, not technical. Sent a private link by Alex.
 - Job: get them from link to working Control Center button in about 5 minutes without help.
 - Constraints: static files on GitHub Pages, no third-party requests, no build step, all app.js hooks kept.

@@ -6,8 +6,8 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>Song Share setup</title>
-<meta name="description" content="Set up the Send Spotify Song shortcut on your iPhone.">
-<link rel="stylesheet" href="style.css?v=6">
+<meta name="description" content="Set up the Current Song to Alex shortcut on your iPhone.">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body data-page="index">
 <canvas class="bg" aria-hidden="true"></canvas>
@@ -52,7 +52,7 @@
                   <h2><span class="num">1</span>Install the shortcut</h2>
                   <div class="body">
                   <p>Tap the button, then <b>Add Shortcut</b>. Then come back here.</p>
-                  <a class="btn go block" href="shortcuts/Send%20Spotify%20Song.shortcut">Get "Send Spotify Song"</a>
+                  <a class="btn go block" href="shortcuts/Current%20Song%20to%20Alex.shortcut">Get "Current Song to Alex"</a>
                   <p class="tip">The first time it runs, your iPhone asks a few questions. Tap <b>Always Allow</b> each time (about 4 times) and it won't ask again.</p>
                   </div>
                 </section>
@@ -71,7 +71,7 @@
                       <li>Open <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> and sign in.</li>
                       <li>Tap your app, then <b>Settings</b>, then <b>Edit</b>.</li>
                       <li>Under <b>Redirect URIs</b>, paste the address, tap <b>Add</b>, then <b>Save</b>.</li>
-                      <li>Copy the <b>Client ID</b> on the same page. You'll need it in step 4.</li>
+                      <li>Copy the <b>Client ID</b> on the same page. You'll need it in step 3.</li>
                     </ol>
                   </details>
 
@@ -93,20 +93,7 @@
 
               <li class="step" data-step="3">
                 <section class="panel">
-                  <h2><span class="num">3</span>Add it to Control Center</h2>
-                  <div class="body">
-                  <ol class="howto">
-                    <li>Swipe down from the top right corner of your screen.</li>
-                    <li>Have a button for the old shortcut? Press and hold it, then pick <b>Send Spotify Song</b>.</li>
-                    <li>No button yet? Tap <b>+</b>, then <b>Add a Control</b>, search <b>Shortcut</b>, and pick <b>Send Spotify Song</b>.</li>
-                  </ol>
-                  </div>
-                </section>
-              </li>
-
-              <li class="step" data-step="4">
-                <section class="panel">
-                  <h2><span class="num">4</span>Sign in with Spotify</h2>
+                  <h2><span class="num">3</span>Sign in with Spotify</h2>
                   <div class="body">
                   <label class="field" for="client-id"><span>Your Client ID</span></label>
                   <input id="client-id" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste it here" aria-describedby="client-id-error">
@@ -114,6 +101,20 @@
                   <p class="small">Spotify asks you to Agree. Then Shortcuts opens, asks you to confirm <span data-field="from">Alex</span>'s number, and says Done. That's it.</p>
                   <button class="btn go block" data-action="sign-in-setup" disabled>Sign in with Spotify</button>
                   <p class="tip privacy">Your settings go from this page to the shortcut on your phone and nowhere else. The page clears them once Shortcuts has them.</p>
+                  </div>
+                </section>
+              </li>
+
+              <li class="step" data-step="4">
+                <section class="panel">
+                  <h2><span class="num">4</span>Add it to Control Center</h2>
+                  <div class="body">
+                  <ol class="howto">
+                    <li>Swipe down from the top right corner of your screen.</li>
+                    <li>Have a button for the old shortcut? Press and hold it, then pick <b>Current Song to Alex</b>.</li>
+                    <li>No button yet? Tap <b>+</b>, then <b>Add a Control</b>, search <b>Shortcut</b>, and pick <b>Current Song to Alex</b>.</li>
+                  </ol>
+                  <p class="tip">Try it: play a song in Spotify, swipe down, and tap the button. <span data-field="from">Alex</span> gets an Apple Music link.</p>
                   </div>
                 </section>
               </li>
@@ -134,6 +135,6 @@
     </div>
   </main>
 </div>
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=10"></script>
 </body>
 </html>

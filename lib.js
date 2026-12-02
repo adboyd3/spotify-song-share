@@ -99,7 +99,7 @@ export async function exchangeCode({ clientId, code, verifier, fetchFn = fetch }
 }
 
 export function buildShortcutsUrl(payload) {
-  return "shortcuts://run-shortcut?name=Send%20Spotify%20Song&input=text&text=" + encodeURIComponent(JSON.stringify(payload));
+  return "shortcuts://run-shortcut?name=Current%20Song%20to%20Alex&input=text&text=" + encodeURIComponent(JSON.stringify(payload));
 }
 
 export function isIPhone(userAgent) {
