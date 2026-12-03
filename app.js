@@ -1,8 +1,8 @@
 import {
   REDIRECT_URI, validClientId, decodeConfig, makeVerifier, codeChallenge,
   buildAuthorizeUrl, parseCallback, exchangeCode, buildShortcutsUrl, isIPhone,
-} from "./lib.js?v=12";
-import { paintGradient } from "./bg.js?v=12";
+} from "./lib.js?v=13";
+import { paintGradient } from "./bg.js?v=13";
 
 // sessionStorage: one sign-in attempt. localStorage: survives Safari reloading the tab
 // while the user is away installing shortcuts; cleared after a successful hand-off.
@@ -15,6 +15,7 @@ const field = (name) => document.querySelectorAll(`[data-field="${name}"]`);
 // Client ID or tokens. Read it at https://ntfy.sh/sss-88dbdeb39295c1b5 (or the ntfy app).
 const LOG = "https://ntfy.sh/sss-88dbdeb39295c1b5";
 function ping(msg) {
+  if (location.hostname !== "adboyd3.github.io") return; // the local preview stays quiet
   try { fetch(LOG, { method: "POST", body: msg, keepalive: true }).catch(() => {}); } catch {}
 }
 // error codes only: letters, digits and _ (Spotify codes look like invalid_grant); anything else is "other"
